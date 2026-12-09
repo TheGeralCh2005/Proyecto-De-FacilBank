@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel de administración')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-panel')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Panel de administración</h1>
+                <p class="subtitulo">Personas, accesos y aperturas de cuenta de todo el banco.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/admin/usuarios/nuevo}"><svg class="ico"><use href="#i-mas"/></svg>Nuevo usuario</a>
+                <a class="boton secundario" th:href="@{/admin/roles/nuevo}"><svg class="ico"><use href="#i-llave"/></svg>Nuevo rol</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="hero">
+            <div>
+                <span class="hero-etiqueta">Solicitudes esperando revisión</span>
+                <span class="hero-valor" th:text="${pendientes}">0</span>
+            </div>
+            <div class="hero-lado">
+                <strong th:text="${porActivar}">0</strong>
+                <span>aprobadas por activar</span>
+                <a class="boton claro chico" th:href="@{/admin/solicitudes}" style="margin-top:10px">Supervisar solicitudes</a>
+            </div>
+        </section>
+
+        <section class="tiles">
+            <a class="tile" th:href="@{/admin/usuarios}">
+                <span class="tile-ico"><svg class="ico"><use href="#i-usuarios"/></svg></span>
+                <div><span class="tile-etiqueta">Trabajadores</span><span class="tile-valor" th:text="${trabajadores}">0</span>
+                    <span class="tile-pie" th:text="${totalUsuarios} + ' usuarios en total'">total</span></div>
+            </a>
+            <a class="tile" th:href="@{/admin/clientes}">
+                <span class="tile-ico azul"><svg class="ico"><use href="#i-usuario"/></svg></span>
+                <div><span class="tile-etiqueta">Clientes</span><span class="tile-valor" th:text="${totalClientes}">0</span></div>
+            </a>
+            <a class="tile" th:href="@{/admin/cuentas}">
+                <span class="tile-ico verde"><svg class="ico"><use href="#i-cuentas"/></svg></span>
+                <div><span class="tile-etiqueta">Cuentas activas</span><span class="tile-valor" th:text="${cuentasActivas}">0</span></div>
+            </a>
+            <a class="tile" th:href="@{/admin/usuarios(nivel='BLOQUEADO')}">
+                <span class="tile-ico rojo"><svg class="ico"><use href="#i-candado"/></svg></span>
+                <div><span class="tile-etiqueta">Usuarios bloqueados</span><span class="tile-valor" th:text="${bloqueados}">0</span>
+                    <span class="tile-pie">requieren revisión</span></div>
+            </a>
+        </section>
+
+        <div class="rejilla dos">
+            <section class="panel">
+                <h2>Clientes nuevos</h2>
+                <p class="subtitulo">Altas por mes en los últimos seis meses.</p>
+                <svg class="grafico" data-grafico="barras" th:attr="data-datos=${nuevos}" role="img" aria-label="Clientes nuevos por mes"></svg>
+            </section>
+            <section class="panel">
+                <h2>Solicitudes por estado</h2>
+                <p class="subtitulo">Todas las aperturas registradas desde la web.</p>
+                <svg class="grafico" data-grafico="anillo" data-pie="solicitudes" data-detalle="#detalle-solicitudes"
+                     th:attr="data-datos=${porEstado}" role="img" aria-label="Solicitudes por estado"></svg>
+                <div class="anillo-detalle" id="detalle-solicitudes"></div>
+            </section>
+        </div>
+
+        <div class="rejilla dos">
+            <section class="panel">
+                <div class="panel-cab">
+                    <div>
+                        <h2>Solicitudes recientes</h2>
+                        <p class="subtitulo">Las que necesitan atención primero.</p>
+                    </div>
+                    <a class="boton secundario chico" th:href="@{/admin/solicitudes}">Ver todas</a>
+                </div>
+                <div class="tabla-caja" style="box-shadow:none;border:0">
+                    <table class="tabla">
+                        <thead><tr><th>Código</th><th>Solicitante</th><th>Fecha</th><th>Estado</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${recientes}">
+                            <td><a class="comprobante-chip" th:href="@{/admin/solicitudes/{id}(id=${s.idSolicitud})}" th:text="${s.codigo}">SOL</a></td>
+                            <td th:text="${s.cliente.nombreCompleto}">Nombre</td>
+                            <td class="nowrap" th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM HH:mm')}">fecha</td>
+                            <td><span th:replace="~{fragments :: estado(${s.estado})}"></span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recientes)}"><td colspan="4" class="vacio">Aún no hay solicitudes web.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel">
+                <h2>Usuarios por rol</h2>
+                <p class="subtitulo">Cuántas personas tienen cada perfil.</p>
+                <svg class="grafico" data-grafico="barras" th:attr="data-datos=${porRol}" role="img" aria-label="Usuarios por rol"></svg>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="panel-cab">
+                <div>
+                    <h2>Roles del sistema</h2>
+                    <p class="subtitulo">Funcionalidades habilitadas para cada perfil.</p>
+                </div>
+                <a class="boton secundario chico" th:href="@{/admin/roles}">Gestionar roles</a>
+            </div>
+            <div class="roles-resumen">
+                <a class="rol-resumen" th:each="r : ${roles}" th:href="@{/admin/roles/{id}(id=${r.idRol})}" th:classappend="${!r.activo} ? 'inactivo'">
+                    <strong th:text="${r.etiqueta}">Rol</strong>
+                    <span th:text="${#lists.size(r.permisos)} + ' funciones · ' + ${r.totalUsuarios} + ' usuarios'">detalle</span>
+                </a>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi perfil')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('perfil')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Mi perfil</h1>
+                <p class="subtitulo">Actualiza tu foto, tus datos y tu contraseña.</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="perfil-id" th:action="@{/perfil/foto}" method="post" enctype="multipart/form-data" data-foto
+              th:with="nombre=${cliente != null} ? ${cliente.nombreCompleto} : (${usuario.nombreCompleto != null} ? ${usuario.nombreCompleto} : ${usuario.username})">
+            <div class="perfil-id-fila">
+                <label class="perfil-avatar" for="archivo" title="Cambiar foto">
+                    <span class="perfil-avatar-circulo">
+                        <img th:if="${usuario.fotoPerfil != null}" th:src="@{'/fotos/' + ${usuario.fotoPerfil}}" alt="Foto de perfil" data-foto-img>
+                        <img th:unless="${usuario.fotoPerfil != null}" hidden alt="Vista previa de la foto" data-foto-img>
+                        <span th:unless="${usuario.fotoPerfil != null}" th:text="${usuario.iniciales}" data-foto-iniciales>A</span>
+                    </span>
+                    <span class="perfil-avatar-boton"><svg class="ico"><use href="#i-camara"/></svg></span>
+                    <input id="archivo" name="archivo" type="file" accept="image/png,image/jpeg,image/webp" required>
+                </label>
+                <div class="perfil-id-datos">
+                    <h2 th:text="${nombre}">Nombre</h2>
+                    <div class="perfil-id-chips">
+                        <span><svg class="ico"><use href="#i-usuario"/></svg><span th:text="${usuario.username}">usuario</span></span>
+                        <span><svg class="ico"><use href="#i-escudo"/></svg><span th:text="${usuario.rolEtiqueta}">Rol</span></span>
+                        <span th:if="${usuario.ultimoAcceso != null}"><svg class="ico"><use href="#i-reloj"/></svg>
+                            <span th:text="'Último acceso ' + ${#temporals.format(usuario.ultimoAcceso, 'dd/MM/yyyy HH:mm')}">acceso</span></span>
+                    </div>
+                </div>
+                <div class="perfil-id-acciones" data-foto-reposo>
+                    <label class="boton secundario chico" for="archivo"><svg class="ico"><use href="#i-camara"/></svg><span th:text="${usuario.fotoPerfil != null} ? 'Cambiar foto' : 'Subir foto'">Subir foto</span></label>
+                    <button class="boton-quitar" type="submit" form="form-quitar-foto" th:if="${usuario.fotoPerfil != null}">
+                        <svg class="ico"><use href="#i-papelera"/></svg>Quitar</button>
+                </div>
+            </div>
+            <div class="perfil-id-barra" data-foto-barra hidden>
+                <span class="perfil-id-archivo"><strong data-foto-titulo>archivo</strong><small data-foto-detalle>tamaño</small></span>
+                <button class="boton secundario chico" type="button" data-foto-cancelar>Cancelar</button>
+                <button class="boton chico" type="submit" data-foto-guardar><svg class="ico"><use href="#i-camara"/></svg>Guardar foto</button>
+            </div>
+            <p class="foto-error" data-foto-error hidden></p>
+            <p class="perfil-id-ayuda">Toca tu foto o arrástrala aquí · JPG, PNG o WEBP de hasta 2 MB</p>
+        </form>
+
+        <div class="rejilla mitades perfil-formularios">
+                <form class="panel" th:if="${cliente != null}" th:action="@{/perfil/contacto}" method="post">
+                    <h2>Mis datos</h2>
+                    <dl class="ficha" style="margin-bottom:18px">
+                        <div><dt>Nombres y apellidos</dt><dd th:text="${cliente.nombreCompleto}">Nombre</dd></div>
+                        <div><dt>DNI</dt><dd th:text="${cliente.dni}">DNI</dd></div>
+                    </dl>
+                    <div class="fila-campos">
+                        <div class="campo">
+                            <label for="email">Correo electrónico</label>
+                            <input id="email" name="email" type="email" maxlength="100" required th:value="${cliente.email}">
+                        </div>
+                        <div class="campo">
+                            <label for="telefono">Teléfono</label>
+                            <input id="telefono" name="telefono" inputmode="numeric" pattern="\d{6,15}" maxlength="15" required th:value="${cliente.telefono}">
+                        </div>
+                    </div>
+                    <div class="campo">
+                        <label for="direccion">Dirección</label>
+                        <input id="direccion" name="direccion" maxlength="150" th:value="${cliente.direccion}">
+                    </div>
+                    <p class="ayuda">Tu nombre y DNI solo se corrigen en una agencia.</p>
+                    <button class="boton" type="submit">Guardar datos de contacto</button>
+                </form>
+
+                <form class="panel" th:if="${cliente == null}" th:action="@{/perfil/datos}" method="post">
+                    <h2>Mis datos</h2>
+                    <div class="campo">
+                        <label for="nombreCompleto">Nombre completo</label>
+                        <input id="nombreCompleto" name="nombreCompleto" maxlength="100" required
+                               th:value="${usuario.nombreCompleto}">
+                    </div>
+                    <button class="boton" type="submit">Guardar cambios</button>
+                </form>
+
+                <form class="panel" th:action="@{/perfil/password}" method="post">
+                    <h2>Cambiar contraseña</h2>
+                    <div class="campo">
+                        <label for="actual">Contraseña actual</label>
+                        <input id="actual" name="actual" type="password" required>
+                    </div>
+                    <div class="fila-campos">
+                        <div class="campo">
+                            <label for="nueva">Nueva contraseña</label>
+                            <input id="nueva" name="nueva" type="password" minlength="8" required>
+                        </div>
+                        <div class="campo">
+                            <label for="confirmacion">Repetir contraseña</label>
+                            <input id="confirmacion" name="confirmacion" type="password" minlength="8" required>
+                        </div>
+                    </div>
+                    <button class="boton" type="submit">Actualizar contraseña</button>
+                </form>
+        </div>
+
+        <form id="form-quitar-foto" th:action="@{/perfil/foto/quitar}" method="post" th:if="${usuario.fotoPerfil != null}" hidden
+              data-confirmar="Se eliminará tu foto de perfil y se mostrarán tus iniciales."></form>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

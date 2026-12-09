@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Evaluar solicitud')}"><title>FacilBank</title></head>
+<body class="rol-asesor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('pendientes')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/asesor/solicitudes}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a las solicitudes</a>
+        <header class="encabezado">
+            <div>
+                <h1 th:text="'Solicitud n.º ' + ${credito.idCredito}">Solicitud</h1>
+                <p class="subtitulo" th:text="${credito.clienteNombre} + ' · DNI ' + ${credito.clienteDni}">Cliente</p>
+            </div>
+            <div class="acciones">
+                <span th:replace="~{fragments :: estado(${credito.estado})}"></span>
+                <a class="boton secundario chico" th:href="@{/asesor/cliente/{id}(id=${credito.idCliente})}"><svg class="ico"><use href="#i-usuario"/></svg>Historial completo</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <ol class="pasos">
+            <li class="paso" th:classappend="${credito.estado == 'SOLICITADO'} ? 'actual' : 'hecho'">Solicitado</li>
+            <li class="paso" th:classappend="${credito.estado == 'EN_EVALUACION'} ? 'actual' : (${credito.estado == 'SOLICITADO'} ? '' : 'hecho')">En evaluación</li>
+            <li class="paso" th:classappend="${credito.estado == 'APROBADO'} ? 'hecho' : (${credito.estado == 'RECHAZADO'} ? 'hecho rechazado' : '')"
+                th:text="${credito.estado == 'RECHAZADO'} ? 'Rechazado' : 'Aprobado'">Aprobado</li>
+        </ol>
+
+        <div class="rejilla dos">
+            <div>
+                <section class="panel" style="margin-bottom:22px">
+                    <h2>Datos de la solicitud</h2>
+                    <dl class="ficha">
+                        <div><dt>Monto solicitado</dt><dd class="grande" th:text="'S/ ' + ${#numbers.formatDecimal(credito.monto, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                        <div><dt>Plazo</dt><dd th:text="${credito.plazoMeses + ' meses'}">12 meses</dd></div>
+                        <div><dt>Tasa anual</dt><dd th:text="${credito.tasaAnual + '%'}">18%</dd></div>
+                        <div><dt>Cuota aproximada</dt><dd th:text="'S/ ' + ${#numbers.formatDecimal(credito.cuotaMensual(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                        <div><dt>Total a pagar</dt><dd th:text="'S/ ' + ${#numbers.formatDecimal(credito.totalAPagar(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                        <div><dt>Fecha de solicitud</dt><dd th:text="${#temporals.format(credito.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd></div>
+                    </dl>
+                </section>
+
+                <section class="panel" th:if="${credito.estado == 'SOLICITADO'}">
+                    <form method="post">
+                        <h2>Iniciar evaluación</h2>
+                        <p class="subtitulo">Al iniciar, el cliente recibe un aviso de que su solicitud está en evaluación.</p>
+                        <div class="campo">
+                            <label for="observaciones">Observaciones iniciales (opcional)</label>
+                            <textarea id="observaciones" name="observaciones" maxlength="300" th:text="${credito.observaciones}"></textarea>
+                        </div>
+                        <button class="boton" type="submit" th:formaction="@{/asesor/solicitud/{id}/evaluar(id=${credito.idCredito})}">Iniciar evaluación</button>
+                    </form>
+                </section>
+
+                <section class="panel" th:if="${credito.estado == 'EN_EVALUACION'}">
+                    <form method="post">
+                        <h2>Resultado de la evaluación</h2>
+                        <div class="campo">
+                            <label for="observaciones-resultado">Observaciones</label>
+                            <textarea id="observaciones-resultado" name="observaciones" maxlength="300" th:text="${credito.observaciones}"></textarea>
+                            <div class="ayuda">Son obligatorias para rechazar. El cliente verá el motivo.</div>
+                        </div>
+                        <div class="campo">
+                            <label for="idCuenta">Cuenta de abono</label>
+                            <select id="idCuenta" name="idCuenta" th:disabled="${#lists.isEmpty(cuentasAbono)}">
+                                <option th:each="c : ${cuentasAbono}" th:value="${c.idCuenta}"
+                                        th:selected="${c.idCuenta == credito.idCuentaDesembolso}"
+                                        th:text="(${c.tipo == 'AHORRO'} ? 'Ahorro ' : 'Corriente ') + ${c.numeroCuenta} + ' · saldo S/ ' + ${#numbers.formatDecimal(c.saldo, 1, 'COMMA', 2, 'POINT')}">Cuenta</option>
+                            </select>
+                            <div class="ayuda" th:text="${#lists.isEmpty(cuentasAbono)} ? 'El cliente no tiene cuentas activas: no se puede aprobar.' : 'Al aprobar, el monto se abona de inmediato en esta cuenta.'">ayuda</div>
+                        </div>
+                        <div class="acciones">
+                            <button class="boton secundario" type="submit" th:formaction="@{/asesor/solicitud/{id}/observaciones(id=${credito.idCredito})}">Guardar observaciones</button>
+                            <button class="boton exito" type="submit" th:formaction="@{/asesor/solicitud/{id}/aprobar(id=${credito.idCredito})}"
+                                    th:disabled="${#lists.isEmpty(cuentasAbono)}">Aprobar y abonar</button>
+                            <button class="boton peligro" type="submit" th:formaction="@{/asesor/solicitud/{id}/rechazar(id=${credito.idCredito})}">Rechazar</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel" th:if="${credito.estado == 'APROBADO' or credito.estado == 'RECHAZADO'}">
+                    <h2>Resolución</h2>
+                    <p th:text="${credito.observaciones != null} ? ${credito.observaciones} : 'Sin observaciones registradas.'">Observaciones</p>
+                    <p class="ayuda" th:if="${credito.fechaEvaluacion != null}"
+                       th:text="'Resuelta el ' + ${#temporals.format(credito.fechaEvaluacion, 'dd/MM/yyyy HH:mm')}">Fecha</p>
+                    <div class="nota-resolucion" th:if="${credito.desembolsado}" style="margin-bottom:16px">
+                        <strong th:text="'S/ ' + ${#numbers.formatDecimal(credito.monto, 1, 'COMMA', 2, 'POINT')} + ' abonados en la cuenta ' + ${credito.cuentaDesembolso}">Abonado</strong>
+                        <div class="ayuda" th:text="'El ' + ${#temporals.format(credito.fechaDesembolso, 'dd/MM/yyyy HH:mm')}">fecha</div>
+                    </div>
+                    <form th:if="${credito.porDesembolsar}" method="post" style="margin-bottom:16px"
+                          th:action="@{/asesor/credito/{id}/desembolsar(id=${credito.idCredito})}"
+                          th:attr="data-confirmar='Vas a abonar S/ ' + ${#numbers.formatDecimal(credito.monto, 1, 'COMMA', 2, 'POINT')} + ' en la cuenta del cliente.'">
+                        <div class="aviso error">Este crédito fue aprobado pero el dinero aún no se abonó.</div>
+                        <div class="campo">
+                            <label for="cuenta-abono">Cuenta de abono</label>
+                            <select id="cuenta-abono" name="idCuenta" required>
+                                <option th:each="c : ${cuentasAbono}" th:value="${c.idCuenta}"
+                                        th:text="(${c.tipo == 'AHORRO'} ? 'Ahorro ' : 'Corriente ') + ${c.numeroCuenta}">Cuenta</option>
+                            </select>
+                        </div>
+                        <button class="boton exito" type="submit" th:disabled="${#lists.isEmpty(cuentasAbono)}">Abonar a la cuenta</button>
+                    </form>
+                    <a class="boton" th:if="${credito.estado == 'APROBADO'}" th:href="@{/asesor/credito/{id}/cronograma(id=${credito.idCredito})}"><svg class="ico"><use href="#i-calendario"/></svg>Ver cronograma</a>
+                </section>
+            </div>
+
+            <aside aria-label="Respaldo del cliente">
+                <section class="panel" style="margin-bottom:22px">
+                    <h2>Respaldo del cliente</h2>
+                    <dl class="ficha">
+                        <div><dt>Saldo total</dt><dd class="grande" th:text="'S/ ' + ${#numbers.formatDecimal(historial.saldoTotal, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                        <div><dt>Cuentas</dt><dd th:text="${#lists.size(historial.cuentas)}">0</dd></div>
+                        <div><dt>Créditos previos</dt><dd th:text="${#lists.size(historial.creditos)}">0</dd></div>
+                    </dl>
+                </section>
+                <section class="panel">
+                    <h2>Movimientos recientes</h2>
+                    <div class="tabla-caja" style="box-shadow:none;border:0">
+                        <table class="tabla">
+                            <thead><tr><th>Fecha</th><th>Operación</th><th class="num">Monto</th></tr></thead>
+                            <tbody>
+                            <tr th:each="m : ${historial.movimientos}">
+                                <td th:text="${#temporals.format(m.fecha, 'dd/MM')}">01/01</td>
+                                <td th:text="${m.tipoLegible}">Operación</td>
+                                <td class="num">
+                                    <span th:if="${m.ingreso}" class="monto-ingreso" th:text="'+ ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">+0</span>
+                                    <span th:unless="${m.ingreso}" class="monto-egreso" th:text="'− ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">-0</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(historial.movimientos)}"><td colspan="3" class="vacio">Sin movimientos.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

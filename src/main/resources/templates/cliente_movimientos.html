@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Movimientos')}"><title>FacilBank</title></head>
+<body class="rol-cliente">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('movimientos')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Movimientos</h1>
+                <p class="subtitulo">Filtra por cuenta, tipo de operación, fechas o monto.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/reportes/cliente/movimientos(texto=${filtro.texto}, tipo=${filtro.tipo}, cuenta=${filtro.cuenta}, desde=${filtro.desde}, hasta=${filtro.hasta}, montoMinimo=${filtro.montoMinimo}, montoMaximo=${filtro.montoMaximo})}">
+                    <svg class="ico"><use href="#i-descargar"/></svg>Descargar Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/cliente/movimientos}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="cuenta">Cuenta</label>
+                    <select id="cuenta" name="cuenta">
+                        <option value="">Todas mis cuentas</option>
+                        <option th:each="c : ${cuentas}" th:value="${c.numeroCuenta}"
+                                th:selected="${c.numeroCuenta == filtro.cuenta}"
+                                th:text="${c.numeroCuenta + ' · ' + (c.tipo == 'AHORRO' ? 'Ahorro' : 'Corriente')}">001</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="tipo">Operación</label>
+                    <select id="tipo" name="tipo">
+                        <option value="">Todas</option>
+                        <option value="DEPOSITO" th:selected="${filtro.tipo == 'DEPOSITO'}">Depósitos</option>
+                        <option value="RETIRO" th:selected="${filtro.tipo == 'RETIRO'}">Retiros</option>
+                        <option value="TRANSFERENCIA" th:selected="${filtro.tipo == 'TRANSFERENCIA'}">Transferencias</option>
+                        <option value="PAGO_SERVICIO" th:selected="${filtro.tipo == 'PAGO_SERVICIO'}">Pagos de servicio</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="desde">Desde</label>
+                    <input id="desde" name="desde" type="date" th:value="${filtro.desde}">
+                </div>
+                <div class="campo">
+                    <label for="hasta">Hasta</label>
+                    <input id="hasta" name="hasta" type="date" th:value="${filtro.hasta}">
+                </div>
+                <div class="campo">
+                    <label for="montoMinimo">Monto desde (S/)</label>
+                    <input id="montoMinimo" name="montoMinimo" type="number" step="0.01" min="0" th:value="${filtro.montoMinimo}">
+                </div>
+                <div class="campo">
+                    <label for="montoMaximo">Monto hasta (S/)</label>
+                    <input id="montoMaximo" name="montoMaximo" type="number" step="0.01" min="0" th:value="${filtro.montoMaximo}">
+                </div>
+                <div class="campo">
+                    <label for="texto">Buscar en el detalle</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}" placeholder="Luz, transferencia…">
+                </div>
+                <div class="campo">
+                    <label for="tamano">Filas por página</label>
+                    <select id="tamano" name="tamano">
+                        <option th:each="n : ${ {10, 20, 50} }" th:value="${n}" th:selected="${n == filtro.tamano}" th:text="${n}">10</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Aplicar filtros</button>
+                <a class="boton secundario" th:href="@{/cliente/movimientos}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Fecha</th><th>Operación</th><th>Cuenta</th><th class="num">Monto (S/)</th><th class="num">Saldo (S/)</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${pagina.contenido}">
+                    <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                    <td>
+                        <div class="mov">
+                            <span class="mov-ico" th:classappend="${m.ingreso} ? 'ingreso' : 'egreso'"><svg class="ico"><use th:href="${m.ingreso} ? '#i-ingreso' : '#i-egreso'"/></svg></span>
+                            <div>
+                                <strong th:text="${m.tipoLegible}">Operación</strong>
+                                <span class="secundario-texto" th:text="${m.descripcion}">Detalle</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${m.numeroCuenta}">001</td>
+                    <td class="num">
+                        <span th:if="${m.ingreso}" class="monto-ingreso" th:text="'+ ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">+ 0.00</span>
+                        <span th:unless="${m.ingreso}" class="monto-egreso" th:text="'− ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">− 0.00</span>
+                    </td>
+                    <td class="num" th:text="${m.saldoPosterior != null} ? ${#numbers.formatDecimal(m.saldoPosterior, 1, 'COMMA', 2, 'POINT')} : '—'">0.00</td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="5" class="vacio">No hay movimientos con esos filtros.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/cliente/movimientos', ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

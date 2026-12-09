@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Roles y permisos')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-roles')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Roles y permisos</h1>
+                <p class="subtitulo">Cada tarjeta es un perfil. Entra a uno para elegir qué puede hacer.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/admin/roles/nuevo}"><svg class="ico"><use href="#i-mas"/></svg>Nuevo rol</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <div class="roles-grid">
+            <article class="rol-card" th:each="r : ${roles}" th:classappend="${!r.activo} ? 'inactivo'">
+                <header class="rol-card-cab">
+                    <span class="rol-icono" th:classappend="${r.sistema} ? 'base' : 'propio'">
+                        <svg class="ico"><use th:href="${r.esCliente} ? '#i-usuario' : (${r.esAdmin} ? '#i-llave' : '#i-usuarios')"/></svg>
+                    </span>
+                    <div class="rol-titulo">
+                        <h2 th:text="${r.etiqueta}">Rol</h2>
+                        <div class="rol-meta">
+                            <span th:text="${r.sistema} ? 'Rol base' : 'Rol personalizado'">Rol base</span>
+                            <span class="estado" th:classappend="${r.activo} ? 'estado-ACTIVO' : 'estado-INACTIVO'" th:text="${r.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                        </div>
+                    </div>
+                </header>
+
+                <p class="rol-desc" th:if="${r.descripcion != null}" th:text="${r.descripcion}">Descripción</p>
+
+                <div class="rol-cifras">
+                    <div><strong th:text="${#lists.size(r.permisos)}">0</strong><span>funciones</span></div>
+                    <div><strong th:text="${r.totalUsuarios}">0</strong><span th:text="${r.totalUsuarios == 1} ? 'usuario' : 'usuarios'">usuarios</span></div>
+                </div>
+
+                <ul class="rol-modulos" aria-label="Áreas con acceso">
+                    <li th:each="m : ${r.modulos}" th:classappend="${m.completo} ? 'completo'">
+                        <span th:text="${m.nombre}">Área</span><b th:text="${m.asignados} + '/' + ${m.total}">1/1</b>
+                    </li>
+                    <li class="sin-acceso" th:if="${#lists.isEmpty(r.modulos)}">Sin funciones asignadas</li>
+                </ul>
+
+                <footer class="rol-card-pie">
+                    <a class="boton secundario chico" th:href="@{/admin/roles/{id}(id=${r.idRol})}">
+                        <svg class="ico"><use href="#i-llave"/></svg>Editar permisos</a>
+                    <form th:if="${r.eliminable}" th:action="@{/admin/roles/{id}/eliminar(id=${r.idRol})}" method="post"
+                          th:attr="data-confirmar='Vas a eliminar el rol ' + ${r.etiqueta} + '. Esta acción no se puede deshacer.'">
+                        <button class="boton-texto peligro" type="submit">Eliminar</button>
+                    </form>
+                </footer>
+            </article>
+
+        </div>
+
+        <details class="panel catalogo-plegable">
+            <summary>
+                <span><strong>¿Qué incluye cada función?</strong><small>Consulta el catálogo completo por área</small></span>
+                <svg class="ico"><use href="#i-flecha"/></svg>
+            </summary>
+            <div class="catalogo">
+                <div class="catalogo-grupo" th:each="grupo : ${catalogo}">
+                    <h3 th:text="${modulos.get(grupo.key)}">Módulo</h3>
+                    <ul>
+                        <li th:each="p : ${grupo.value}"><strong th:text="${p.nombre}">Nombre</strong><span th:text="${p.descripcion}">desc</span></li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

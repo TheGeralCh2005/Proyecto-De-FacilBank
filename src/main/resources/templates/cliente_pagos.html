@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pagar servicios')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('pagos')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Pagar servicios</h1>
+                <p class="subtitulo">Consulta tu deuda con el código de suministro y paga tus recibos al instante.</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <div class="rejilla dos">
+            <div>
+                <form class="panel" th:action="@{/cliente/pagos}" method="get" data-sin-carga style="margin-bottom:22px">
+                    <h2>1. Consulta tu recibo</h2>
+                    <fieldset class="campo grupo">
+                        <legend>Servicio</legend>
+                        <div class="servicios">
+                            <label class="servicio" th:each="s : ${servicios}"
+                                   th:with="icono=${s == 'Luz'} ? 'luz' : (${s == 'Agua'} ? 'agua' : (${s == 'Telefonía'} ? 'telefono' : 'internet'))">
+                                <input type="radio" name="servicio" th:value="${s}" th:checked="${s == servicioElegido}" required>
+                                <span class="servicio-caja"><svg class="ico"><use th:href="'#i-' + ${icono}"/></svg>
+                                    <span th:text="${s}">Luz</span><small th:text="${empresas.get(s)}">Empresa</small></span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div class="campo">
+                        <label for="codigo">Código de suministro</label>
+                        <input id="codigo" name="codigo" inputmode="numeric" pattern="\d{6,12}" maxlength="12" required
+                               th:value="${codigo}" placeholder="Ej.: 40125896">
+                        <div class="ayuda">Lo encuentras en la parte superior de tu recibo (6 a 12 dígitos).</div>
+                    </div>
+                    <button class="boton ancho" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Consultar deuda</button>
+
+                    <div class="frecuentes" th:if="${!#lists.isEmpty(frecuentes)}">
+                        <span>Pagados antes</span>
+                        <a class="chip-suministro" th:each="f : ${frecuentes}"
+                           th:href="@{/cliente/pagos(servicio=${f.servicio}, codigo=${f.codigoSuministro})}">
+                            <strong th:text="${f.servicio}">Luz</strong><span th:text="${f.codigoSuministro}">000</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${consultado}">
+                <section class="panel recibo-panel">
+                    <header class="recibo-cab">
+                        <span class="recibo-logo"
+                              th:with="icono=${servicioElegido == 'Luz'} ? 'luz' : (${servicioElegido == 'Agua'} ? 'agua' : (${servicioElegido == 'Telefonía'} ? 'telefono' : 'internet'))">
+                            <svg class="ico"><use th:href="'#i-' + ${icono}"/></svg></span>
+                        <div>
+                            <h2 th:text="${empresas.get(servicioElegido)}">Empresa</h2>
+                            <span th:text="'Suministro ' + ${codigo} + ' · ' + ${titular}">Suministro</span>
+                        </div>
+                    </header>
+
+                    <div class="al-dia" th:if="${#lists.isEmpty(pendientes)}">
+                        <span class="icono-publico"><svg class="ico"><use href="#i-escudo"/></svg></span>
+                        <strong>¡Estás al día!</strong>
+                        <span>Este suministro no tiene recibos pendientes.</span>
+                    </div>
+
+                    <form th:unless="${#lists.isEmpty(pendientes)}" th:action="@{/cliente/pagos/pagar}" method="post" data-recibos
+                          data-confirmar="Vas a pagar S/ {total} a la empresa desde la cuenta {origen}.">
+                        <input type="hidden" name="servicio" th:value="${servicioElegido}">
+                        <input type="hidden" name="codigo" th:value="${codigo}">
+                        <input type="hidden" name="total" value="0.00" data-total-campo>
+                        <h3 class="recibo-subtitulo">2. Elige qué recibos pagar</h3>
+                        <label class="recibo-item" th:each="r, i : ${pendientes}" th:classappend="${r.vencido} ? 'vencido'">
+                            <input type="checkbox" name="recibos" th:value="${r.idRecibo}" checked
+                                   th:attr="data-monto=${r.monto},data-orden=${i.index}">
+                            <span class="recibo-datos">
+                                <strong th:text="${r.periodoLegible}">Noviembre 2026</strong>
+                                <small th:text="${r.consumo} + ' · vence ' + ${#temporals.format(r.fechaVencimiento, 'dd/MM/yyyy')}">consumo</small>
+                                <span class="estado estado-RECHAZADO" th:if="${r.vencido}">Vencido</span>
+                            </span>
+                            <span class="recibo-monto" th:text="'S/ ' + ${#numbers.formatDecimal(r.monto, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+                        </label>
+                        <p class="ayuda" th:if="${#lists.size(pendientes) > 1}">Los recibos se pagan del más antiguo al más reciente.</p>
+
+                        <div class="recibo-total">
+                            <span>Total a pagar</span>
+                            <strong>S/ <span data-total th:text="${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                        </div>
+                        <div class="campo">
+                            <label for="origen">Pagar desde</label>
+                            <select id="origen" name="origen" required>
+                                <option th:each="c : ${cuentas}" th:if="${c.estado == 'ACTIVA'}" th:value="${c.numeroCuenta}"
+                                        th:text="${c.numeroCuenta + ' · ' + (c.tipo == 'AHORRO' ? 'Ahorro' : 'Corriente') + ' · S/ ' + #numbers.formatDecimal(c.saldo, 1, 'COMMA', 2, 'POINT')}"></option>
+                            </select>
+                        </div>
+                        <button class="boton ancho" type="submit" data-pagar><svg class="ico"><use href="#i-pagos"/></svg>Pagar recibos</button>
+                    </form>
+
+                    <div class="recibos-pagados" th:if="${!#lists.isEmpty(pagados)}">
+                        <h3 class="recibo-subtitulo">Últimos pagos</h3>
+                        <div class="recibo-pagado" th:each="p : ${pagados}">
+                            <span><strong th:text="${p.periodoLegible}">Mes</strong>
+                                <small th:text="'Pagado el ' + ${#temporals.format(p.fechaPago, 'dd/MM/yyyy HH:mm')}">fecha</small></span>
+                            <span class="recibo-monto pagado" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="ayuda-panel" th:unless="${consultado}" aria-label="Cómo funciona">
+                <h2>Paga sin colas</h2>
+                <ul>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-buscar"/></svg></span><div><strong>Consulta tu deuda</strong>Con el código de suministro ves el monto exacto de cada recibo.</div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-billetes"/></svg></span><div><strong>Monto fijo</strong>No escribes cuánto pagar: el recibo trae el importe de la empresa.</div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-movimientos"/></svg></span><div><strong>Comprobante al instante</strong>Cada recibo pagado queda en tus movimientos.</div></li>
+                </ul>
+                <img class="ilustracion-panel" th:src="@{/img/ventanilla.svg}" alt="">
+            </aside>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

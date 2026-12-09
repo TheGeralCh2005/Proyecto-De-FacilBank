@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Consultar cuentas')}"><title>FacilBank</title></head>
+<body class="rol-cajero">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('cuentas')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Consultar cuentas</h1>
+                <p class="subtitulo">Revisa el estado, el saldo y los últimos movimientos de una cuenta.</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/cajero/cuentas}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="cuenta">Número de cuenta</label>
+                    <input id="cuenta" name="cuenta" placeholder="001-0000001" th:value="${consulta}" required>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Consultar</button>
+            </div>
+        </form>
+
+        <div th:if="${cuenta != null}">
+            <section class="tiles">
+                <div class="tile">
+                    <span class="tile-ico"><svg class="ico"><use href="#i-billetes"/></svg></span>
+                    <div><span class="tile-etiqueta">Saldo disponible</span>
+                        <span class="tile-valor" th:text="'S/ ' + ${#numbers.formatDecimal(cuenta.saldo, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span></div>
+                </div>
+                <div class="tile">
+                    <span class="tile-ico azul"><svg class="ico"><use href="#i-usuario"/></svg></span>
+                    <div><span class="tile-etiqueta">Titular</span><span class="tile-valor" style="font-size:1.15rem" th:text="${cliente.nombreCompleto}">Cliente</span>
+                        <span class="tile-pie" th:text="'DNI ' + ${cliente.dni}">DNI</span></div>
+                </div>
+                <div class="tile">
+                    <span class="tile-ico oro"><svg class="ico"><use href="#i-cuentas"/></svg></span>
+                    <div><span class="tile-etiqueta">Cuenta</span><span class="tile-valor" style="font-size:1.15rem" th:text="${cuenta.numeroCuenta}">001</span>
+                        <span class="tile-pie" th:text="${cuenta.tipo == 'AHORRO'} ? 'Ahorro' : 'Corriente'">Tipo</span></div>
+                </div>
+            </section>
+
+            <section class="panel" style="margin-bottom:22px">
+                <div class="panel-cab">
+                    <div>
+                        <h2>Estado de la cuenta</h2>
+                        <p class="subtitulo">Bloquea la cuenta si el cliente reporta un problema de seguridad.</p>
+                    </div>
+                    <span th:replace="~{fragments :: estado(${cuenta.estado})}"></span>
+                </div>
+                <form class="acciones" th:action="@{/cajero/cuentas/estado}" method="post"
+                      data-confirmar="Vas a cambiar el estado de la cuenta {cuenta}.">
+                    <input type="hidden" name="cuenta" th:value="${cuenta.numeroCuenta}">
+                    <button class="boton peligro chico" type="submit" name="estado" value="BLOQUEADA"
+                            th:if="${cuenta.estado == 'ACTIVA'}">Bloquear cuenta</button>
+                    <button class="boton exito chico" type="submit" name="estado" value="ACTIVA"
+                            th:if="${cuenta.estado == 'BLOQUEADA'}">Reactivar cuenta</button>
+                    <a class="boton secundario chico" th:href="@{/cajero/deposito(cuenta=${cuenta.numeroCuenta})}">Registrar depósito</a>
+                    <a class="boton secundario chico" th:href="@{/cajero/retiro(cuenta=${cuenta.numeroCuenta})}">Registrar retiro</a>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2>Últimos movimientos</h2>
+                <div class="tabla-caja" style="box-shadow:none;border:0">
+                    <table class="tabla">
+                        <thead><tr><th>Fecha</th><th>Operación</th><th>Comprobante</th><th class="num">Monto (S/)</th><th class="num">Saldo (S/)</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${movimientos}">
+                            <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                            <td>
+                                <div class="mov">
+                                    <span class="mov-ico" th:classappend="${m.ingreso} ? 'ingreso' : 'egreso'"><svg class="ico"><use th:href="${m.ingreso} ? '#i-ingreso' : '#i-egreso'"/></svg></span>
+                                    <div>
+                                        <strong th:text="${m.tipoLegible}">Operación</strong>
+                                        <span class="secundario-texto" th:text="${m.descripcion}">Detalle</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${m.numeroComprobante != null} ? ${m.numeroComprobante} : '—'">C-000001</td>
+                            <td class="num">
+                                <span th:if="${m.ingreso}" class="monto-ingreso" th:text="'+ ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">+0</span>
+                                <span th:unless="${m.ingreso}" class="monto-egreso" th:text="'− ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">-0</span>
+                            </td>
+                            <td class="num" th:text="${m.saldoPosterior != null} ? ${#numbers.formatDecimal(m.saldoPosterior, 1, 'COMMA', 2, 'POINT')} : '—'">0.00</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="5" class="vacio">Esta cuenta no tiene movimientos.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

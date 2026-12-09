@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ficha del cliente')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-clientes')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/admin/clientes}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a clientes</a>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="cabecera-persona">
+            <span class="avatar-grande">
+                <img th:if="${usuario != null and usuario.fotoPerfil != null}" th:src="@{'/fotos/' + ${usuario.fotoPerfil}}" alt="Foto de perfil">
+                <span th:if="${usuario == null or usuario.fotoPerfil == null}" th:text="${#strings.substring(cliente.nombres, 0, 1)}">A</span>
+            </span>
+            <div>
+                <h1 th:text="${cliente.nombreCompleto}">Cliente</h1>
+                <p class="subtitulo" th:text="'DNI ' + ${cliente.dni} + ' · Cliente desde ' + ${cliente.fechaRegistro != null ? #temporals.format(cliente.fechaRegistro, 'dd/MM/yyyy') : '—'}">datos</p>
+            </div>
+        </section>
+
+        <div class="rejilla dos">
+            <div>
+                <section class="panel" style="margin-bottom:22px">
+                    <h2>Datos personales</h2>
+                    <dl class="ficha">
+                        <div><dt>Correo</dt><dd th:text="${cliente.email != null} ? ${cliente.email} : '—'">correo</dd></div>
+                        <div><dt>Teléfono</dt><dd th:text="${cliente.telefono != null} ? ${cliente.telefono} : '—'">tel</dd></div>
+                        <div><dt>Dirección</dt><dd th:text="${cliente.direccion != null} ? ${cliente.direccion} : '—'">dir</dd></div>
+                        <div><dt>Saldo total</dt><dd class="grande" th:text="'S/ ' + ${#numbers.formatDecimal(cliente.saldoTotal, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                    </dl>
+                </section>
+
+                <section class="panel">
+                    <h2>Cuentas bancarias</h2>
+                    <div class="tabla-caja" style="box-shadow:none;border:0">
+                        <table class="tabla">
+                            <thead><tr><th>Número</th><th>Tipo</th><th class="num">Saldo (S/)</th><th>Estado</th><th>Cambiar estado</th></tr></thead>
+                            <tbody>
+                            <tr th:each="c : ${cuentas}">
+                                <td class="nowrap" th:text="${c.numeroCuenta}">001</td>
+                                <td th:text="${c.tipo == 'AHORRO'} ? 'Ahorro' : 'Corriente'">Ahorro</td>
+                                <td class="num" th:text="${#numbers.formatDecimal(c.saldo, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td><span th:replace="~{fragments :: estado(${c.estado})}"></span></td>
+                                <td>
+                                    <form th:if="${c.estado != 'CERRADA'}" class="form-linea" th:action="@{/admin/cuentas/estado}" method="post"
+                                          th:attr="data-confirmar='Vas a cambiar el estado de la cuenta ' + ${c.numeroCuenta} + '.'">
+                                        <input type="hidden" name="cuenta" th:value="${c.numeroCuenta}">
+                                        <input type="hidden" name="volver" th:value="'/admin/clientes/' + ${cliente.idCliente}">
+                                        <select name="estado" aria-label="Nuevo estado">
+                                            <option value="ACTIVA" th:selected="${c.estado == 'ACTIVA'}">Activa</option>
+                                            <option value="BLOQUEADA" th:selected="${c.estado == 'BLOQUEADA'}">Bloqueada</option>
+                                            <option value="CERRADA">Cerrada</option>
+                                        </select>
+                                        <button class="boton secundario chico" type="submit">Aplicar</button>
+                                    </form>
+                                    <span th:if="${c.estado == 'CERRADA'}" class="secundario-texto">Sin cambios posibles</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(cuentas)}"><td colspan="5" class="vacio">El cliente aún no tiene cuentas.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <aside>
+                <section class="panel" style="margin-bottom:22px" th:if="${usuario != null}">
+                    <h2>Acceso a la banca</h2>
+                    <dl class="ficha">
+                        <div><dt>Usuario</dt><dd th:text="${usuario.username}">usuario</dd></div>
+                        <div><dt>Estado</dt><dd><span th:replace="~{fragments :: estado(${usuario.estadoCuenta})}"></span></dd></div>
+                        <div><dt>Último acceso</dt><dd th:text="${usuario.ultimoAcceso != null} ? ${#temporals.format(usuario.ultimoAcceso, 'dd/MM/yyyy HH:mm')} : 'Nunca'">fecha</dd></div>
+                    </dl>
+                    <a class="boton secundario chico" style="margin-top:14px" th:href="@{/admin/usuarios/{id}(id=${usuario.idUsuario})}">Gestionar acceso</a>
+                </section>
+                <section class="panel">
+                    <h2>Solicitud de apertura</h2>
+                    <div th:if="${solicitud != null}">
+                        <dl class="ficha">
+                            <div><dt>Código</dt><dd th:text="${solicitud.codigo}">SOL</dd></div>
+                            <div><dt>Estado</dt><dd><span th:replace="~{fragments :: estado(${solicitud.estado})}"></span></dd></div>
+                            <div><dt>Fecha</dt><dd th:text="${#temporals.format(solicitud.fechaSolicitud, 'dd/MM/yyyy')}">fecha</dd></div>
+                        </dl>
+                        <a class="boton secundario chico" style="margin-top:14px" th:href="@{/admin/solicitudes/{id}(id=${solicitud.idSolicitud})}">Ver solicitud</a>
+                    </div>
+                    <p th:if="${solicitud == null}" class="secundario-texto">Registrado en ventanilla, sin solicitud web.</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

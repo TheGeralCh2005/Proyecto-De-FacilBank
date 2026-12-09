@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Solicitudes resueltas')}"><title>FacilBank</title></head>
+<body class="rol-asesor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('resueltas')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Solicitudes resueltas</h1>
+                <p class="subtitulo">Créditos aprobados y rechazados. Abre el cronograma de los aprobados.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/reportes/asesor/creditos(alcance='resueltas', texto=${filtro.texto}, tipo=${filtro.tipo}, desde=${filtro.desde}, hasta=${filtro.hasta}, montoMinimo=${filtro.montoMinimo}, montoMaximo=${filtro.montoMaximo})}">
+                    <svg class="ico"><use href="#i-descargar"/></svg>Descargar Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/asesor/resueltas}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Cliente, DNI o número</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+                <div class="campo">
+                    <label for="tipo">Estado</label>
+                    <select id="tipo" name="tipo">
+                        <option value="">Todos</option>
+                        <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == filtro.tipo}"
+                                th:text="${e == 'SOLICITADO'} ? 'Solicitado' : (${e == 'EN_EVALUACION'} ? 'En evaluación' : (${e == 'APROBADO'} ? 'Aprobado' : 'Rechazado'))">Estado</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="desde">Solicitadas desde</label>
+                    <input id="desde" name="desde" type="date" th:value="${filtro.desde}">
+                </div>
+                <div class="campo">
+                    <label for="hasta">Hasta</label>
+                    <input id="hasta" name="hasta" type="date" th:value="${filtro.hasta}">
+                </div>
+                <div class="campo">
+                    <label for="montoMinimo">Monto desde (S/)</label>
+                    <input id="montoMinimo" name="montoMinimo" type="number" step="0.01" min="0" th:value="${filtro.montoMinimo}">
+                </div>
+                <div class="campo">
+                    <label for="montoMaximo">Monto hasta (S/)</label>
+                    <input id="montoMaximo" name="montoMaximo" type="number" step="0.01" min="0" th:value="${filtro.montoMaximo}">
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Aplicar filtros</button>
+                <a class="boton secundario" th:href="@{/asesor/resueltas}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Fecha</th><th>Cliente</th><th class="num">Monto (S/)</th><th>Plazo</th>
+                    <th class="num">Cuota (S/)</th><th>Estado</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${pagina.contenido}">
+                    <td th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td>
+                        <strong th:text="${c.clienteNombre}">Cliente</strong>
+                        <span class="secundario-texto" th:text="'DNI ' + ${c.clienteDni}">DNI</span>
+                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(c.monto, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td th:text="${c.plazoMeses + ' meses'}">12 meses</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(c.cuotaMensual(), 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td><span th:replace="~{fragments :: estado(${c.estado})}"></span></td>
+                    <td>
+                        <div class="acciones">
+                            <a class="boton secundario chico" th:href="@{/asesor/cliente/{id}(id=${c.idCliente})}"><svg class="ico ico-sm"><use href="#i-usuario"/></svg>Historial</a>
+                            <a class="boton exito chico" th:if="${c.porDesembolsar}" th:href="@{/asesor/solicitud/{id}(id=${c.idCredito})}"><svg class="ico ico-sm"><use href="#i-deposito"/></svg>Abonar</a>
+                            <a class="boton chico" th:if="${c.estado == 'APROBADO'}" th:href="@{/asesor/credito/{id}/cronograma(id=${c.idCredito})}"><svg class="ico ico-sm"><use href="#i-calendario"/></svg>Cronograma</a>
+                            <a class="boton chico" th:unless="${c.estado == 'APROBADO'}" th:href="@{/asesor/solicitud/{id}(id=${c.idCredito})}"
+                               th:text="${c.estado == 'SOLICITADO'} ? 'Evaluar' : (${c.estado == 'EN_EVALUACION'} ? 'Continuar' : 'Ver detalle')">Evaluar</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="7" class="vacio">No hay solicitudes con esos filtros.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/asesor/resueltas', ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

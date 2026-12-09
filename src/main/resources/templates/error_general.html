@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Algo salió mal')}"><title>FacilBank</title></head>
+<body>
+<svg th:replace="~{fragments :: iconos}"></svg>
+<div class="pagina-simple">
+    <div class="panel">
+        <svg class="ico" style="width:42px;height:42px;color:var(--aviso)"><use href="#i-alerta"/></svg>
+        <h1 style="font-size:1.5rem;margin:14px 0 8px">Algo salió mal</h1>
+        <p class="subtitulo" th:text="${mensaje}">Mensaje</p>
+        <p style="margin-top:20px"><a class="boton" th:href="@{${inicio}}">Volver al inicio</a></p>
+    </div>
+</div>
+</body>
+</html>

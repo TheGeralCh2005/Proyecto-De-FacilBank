@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${operacion == 'deposito' ? 'Registrar depósito' : 'Registrar retiro'})}"><title>FacilBank</title></head>
+<body class="rol-cajero">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral(${operacion})}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1 th:text="${operacion == 'deposito'} ? 'Registrar depósito' : 'Registrar retiro'">Operación</h1>
+                <p class="subtitulo" th:text="${operacion == 'deposito'}
+                    ? 'Busca la cuenta, confirma al titular y registra el abono.'
+                    : 'Busca la cuenta, valida el saldo disponible y registra el retiro.'">Instrucción</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{'/cajero/' + ${operacion}}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="cuenta">Número de cuenta</label>
+                    <input id="cuenta" name="cuenta" placeholder="001-0000001" th:value="${consulta}" required>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Buscar cuenta</button>
+            </div>
+        </form>
+
+        <div class="rejilla dos" th:if="${cuenta != null}">
+            <form class="panel" method="post" th:action="@{'/cajero/' + ${operacion}}"
+                  th:attr="data-confirmar=${operacion == 'deposito'}
+                      ? 'Vas a registrar un depósito de S/ {monto} en la cuenta {cuenta}.'
+                      : 'Vas a registrar un retiro de S/ {monto} de la cuenta {cuenta}.'">
+                <h2 th:text="${operacion == 'deposito'} ? 'Datos del depósito' : 'Datos del retiro'">Datos</h2>
+                <input type="hidden" name="cuenta" th:value="${cuenta.numeroCuenta}">
+                <div class="campo">
+                    <label for="monto">Monto (S/)</label>
+                    <input id="monto" name="monto" type="number" step="0.01" min="0.01" max="30000" required autofocus>
+                    <div class="ayuda">Máximo S/ 30,000.00 por operación.</div>
+                </div>
+                <div class="campo">
+                    <label for="concepto">Concepto (opcional)</label>
+                    <input id="concepto" name="concepto" maxlength="120"
+                           th:placeholder="${operacion == 'deposito'} ? 'Depósito en ventanilla' : 'Retiro en ventanilla'">
+                </div>
+                <button class="boton" type="submit" th:classappend="${operacion == 'deposito'} ? 'exito' : 'peligro'">
+                    <svg class="ico"><use th:href="${operacion == 'deposito'} ? '#i-deposito' : '#i-retiro'"/></svg>
+                    <span th:text="${operacion == 'deposito'} ? 'Registrar depósito' : 'Registrar retiro'">Registrar</span>
+                </button>
+            </form>
+
+            <section class="panel">
+                <h2>Cuenta encontrada</h2>
+                <dl class="ficha">
+                    <div><dt>Titular</dt><dd th:text="${cliente.nombreCompleto}">Cliente</dd></div>
+                    <div><dt>DNI</dt><dd th:text="${cliente.dni}">00000000</dd></div>
+                    <div><dt>Cuenta</dt><dd th:text="${cuenta.numeroCuenta + ' · ' + (cuenta.tipo == 'AHORRO' ? 'Ahorro' : 'Corriente')}">001</dd></div>
+                    <div><dt>Estado</dt><dd><span th:replace="~{fragments :: estado(${cuenta.estado})}"></span></dd></div>
+                    <div><dt>Saldo disponible</dt><dd class="grande" th:text="'S/ ' + ${#numbers.formatDecimal(cuenta.saldo, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                </dl>
+                <p class="ayuda" style="margin-top:14px" th:if="${cuenta.estado != 'ACTIVA'}">
+                    Esta cuenta no está activa: no admite operaciones hasta que se desbloquee.</p>
+            </section>
+        </div>
+
+        <section class="panel" th:if="${cuenta == null and error == null}">
+            <p class="subtitulo" style="margin:0">Ingresa un número de cuenta para empezar.</p>
+        </section>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

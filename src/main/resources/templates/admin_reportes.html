@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Estadísticas y reportes')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-reportes')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Estadísticas y reportes</h1>
+                <p class="subtitulo">Indicadores de gestión y descargas en Excel o CSV con datos reales.</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="tiles">
+            <div class="tile"><span class="tile-ico"><svg class="ico"><use href="#i-usuarios"/></svg></span>
+                <div><span class="tile-etiqueta">Usuarios</span><span class="tile-valor" th:text="${totalUsuarios}">0</span></div></div>
+            <div class="tile"><span class="tile-ico azul"><svg class="ico"><use href="#i-usuario"/></svg></span>
+                <div><span class="tile-etiqueta">Clientes</span><span class="tile-valor" th:text="${totalClientes}">0</span></div></div>
+            <div class="tile"><span class="tile-ico verde"><svg class="ico"><use href="#i-cuentas"/></svg></span>
+                <div><span class="tile-etiqueta">Cuentas activas</span><span class="tile-valor" th:text="${cuentasActivas}">0</span></div></div>
+            <div class="tile"><span class="tile-ico oro"><svg class="ico"><use href="#i-solicitud"/></svg></span>
+                <div><span class="tile-etiqueta">Solicitudes pendientes</span><span class="tile-valor" th:text="${pendientes}">0</span></div></div>
+        </section>
+
+        <section class="panel" style="margin-bottom:26px">
+            <h2>Descargar reportes</h2>
+            <p class="subtitulo">Cada descarga queda registrada en la bitácora del banco.</p>
+            <div class="reportes-grid">
+                <div class="reporte-item">
+                    <span class="tile-ico"><svg class="ico"><use href="#i-usuarios"/></svg></span>
+                    <div><strong>Usuarios y trabajadores</strong><span>Rol, estado, intentos y último acceso.</span></div>
+                    <div class="acciones"><a class="boton chico" th:href="@{/reportes/admin/usuarios}">Excel</a><a class="boton secundario chico" th:href="@{/reportes/admin/usuarios(formato='csv')}">CSV</a></div>
+                </div>
+                <div class="reporte-item">
+                    <span class="tile-ico azul"><svg class="ico"><use href="#i-usuario"/></svg></span>
+                    <div><strong>Clientes</strong><span>Datos de contacto, cuentas y saldo total.</span></div>
+                    <div class="acciones"><a class="boton chico" th:href="@{/reportes/admin/clientes}">Excel</a><a class="boton secundario chico" th:href="@{/reportes/admin/clientes(formato='csv')}">CSV</a></div>
+                </div>
+                <div class="reporte-item">
+                    <span class="tile-ico verde"><svg class="ico"><use href="#i-cuentas"/></svg></span>
+                    <div><strong>Cuentas bancarias</strong><span>Número, titular, tipo, estado y saldo.</span></div>
+                    <div class="acciones"><a class="boton chico" th:href="@{/reportes/admin/cuentas}">Excel</a><a class="boton secundario chico" th:href="@{/reportes/admin/cuentas(formato='csv')}">CSV</a></div>
+                </div>
+                <div class="reporte-item">
+                    <span class="tile-ico oro"><svg class="ico"><use href="#i-solicitud"/></svg></span>
+                    <div><strong>Solicitudes de apertura</strong><span>Estado, revisor, motivo y fechas del proceso.</span></div>
+                    <div class="acciones"><a class="boton chico" th:href="@{/reportes/admin/solicitudes(tipo='')}">Excel</a><a class="boton secundario chico" th:href="@{/reportes/admin/solicitudes(formato='csv')}">CSV</a></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="rejilla mitades">
+            <section class="panel">
+                <h2>Usuarios por rol</h2>
+                <table class="tabla compacta">
+                    <tbody><tr th:each="v : ${porRol}"><td th:text="${v.etiqueta}">Rol</td><td class="num" th:text="${#numbers.formatInteger(v.valor, 1)}">0</td></tr></tbody>
+                </table>
+            </section>
+            <section class="panel">
+                <h2>Solicitudes por estado</h2>
+                <table class="tabla compacta">
+                    <tbody><tr th:each="v : ${porEstado}"><td th:text="${v.etiqueta}">Estado</td><td class="num" th:text="${#numbers.formatInteger(v.valor, 1)}">0</td></tr></tbody>
+                </table>
+            </section>
+            <section class="panel">
+                <h2>Cuentas vigentes por tipo</h2>
+                <table class="tabla compacta">
+                    <tbody><tr th:each="v : ${porTipo}"><td th:text="${v.etiqueta}">Tipo</td><td class="num" th:text="${#numbers.formatInteger(v.valor, 1)}">0</td></tr>
+                    <tr th:if="${#lists.isEmpty(porTipo)}"><td colspan="2" class="vacio">Sin cuentas.</td></tr></tbody>
+                </table>
+            </section>
+            <section class="panel">
+                <h2>Clientes nuevos por mes</h2>
+                <table class="tabla compacta">
+                    <tbody><tr th:each="v : ${nuevos}"><td th:text="${v.etiqueta}">Mes</td><td class="num" th:text="${#numbers.formatInteger(v.valor, 1)}">0</td></tr></tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

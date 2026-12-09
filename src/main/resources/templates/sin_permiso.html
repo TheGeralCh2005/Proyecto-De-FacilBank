@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Acceso restringido')}"><title>FacilBank</title></head>
+<body>
+<svg th:replace="~{fragments :: iconos}"></svg>
+<div class="pagina-simple">
+    <div class="panel">
+        <svg class="ico" style="width:42px;height:42px;color:var(--egreso)"><use href="#i-escudo"/></svg>
+        <h1 style="font-size:1.5rem;margin:14px 0 8px">Esta sección no es para tu perfil</h1>
+        <p class="subtitulo">Cada rol solo puede abrir sus propias pantallas. Si necesitas este acceso, pídelo al administrador del sistema.</p>
+        <p style="margin-top:20px"><a class="boton" th:href="@{${inicio}}">Volver a mi inicio</a></p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel del asesor')}"><title>FacilBank</title></head>
+<body class="rol-asesor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('asesor-panel')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Panel de créditos</h1>
+                <p class="subtitulo">Estado de la cartera y solicitudes que esperan tu revisión.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/asesor/solicitudes}"><svg class="ico"><use href="#i-pendientes"/></svg>Revisar pendientes</a>
+                <a class="boton secundario" th:href="@{/reportes/asesor/creditos(alcance=todos)}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="hero">
+            <div>
+                <span class="hero-etiqueta">Monto aprobado acumulado</span>
+                <span class="hero-valor"><small>S/</small><span th:attr="data-contar=${montoAprobado}"
+                      th:text="${#numbers.formatDecimal(montoAprobado, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+            </div>
+            <div class="hero-lado">
+                <strong th:text="${tasaAprobacion} + '%'">0%</strong>
+                <span>de solicitudes aprobadas</span>
+            </div>
+        </section>
+
+        <section class="tiles">
+            <div class="tile">
+                <span class="tile-ico oro"><svg class="ico"><use href="#i-pendientes"/></svg></span>
+                <div><span class="tile-etiqueta">Pendientes</span>
+                    <span class="tile-valor" th:text="${pendientes}">0</span>
+                    <span class="tile-pie" th:text="'S/ ' + ${#numbers.formatDecimal(montoPendiente, 1, 'COMMA', 2, 'POINT')} + ' en revisión'">S/ 0.00</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico azul"><svg class="ico"><use href="#i-reloj"/></svg></span>
+                <div><span class="tile-etiqueta">En evaluación</span><span class="tile-valor" th:text="${enEvaluacion}">0</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico verde"><svg class="ico"><use href="#i-resueltas"/></svg></span>
+                <div><span class="tile-etiqueta">Aprobados</span><span class="tile-valor" th:text="${aprobados}">0</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico rojo"><svg class="ico"><use href="#i-alerta"/></svg></span>
+                <div><span class="tile-etiqueta">Rechazados</span><span class="tile-valor" th:text="${rechazados}">0</span></div>
+            </div>
+        </section>
+
+        <div class="rejilla dos">
+            <section class="panel">
+                <h2>Solicitudes por estado</h2>
+                <p class="subtitulo">Distribución de toda la cartera de créditos.</p>
+                <svg class="grafico" data-grafico="barras" th:attr="data-datos=${distribucion}" role="img"
+                     aria-label="Cantidad de solicitudes por estado"></svg>
+            </section>
+
+            <section class="panel">
+                <div class="panel-cab">
+                    <div>
+                        <h2>Próximas a revisar</h2>
+                        <p class="subtitulo">Las más antiguas primero.</p>
+                    </div>
+                </div>
+                <div class="tabla-caja" style="box-shadow:none;border:0">
+                    <table class="tabla">
+                        <thead><tr><th>Cliente</th><th class="num">Monto</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${ultimas}">
+                            <td>
+                                <strong th:text="${c.clienteNombre}">Cliente</strong>
+                                <span class="secundario-texto" th:text="${#temporals.format(c.fechaSolicitud, 'dd/MM/yyyy')}">Fecha</span>
+                            </td>
+                            <td class="num" th:text="'S/ ' + ${#numbers.formatDecimal(c.monto, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+                            <td class="num"><a class="boton secundario chico" th:href="@{/asesor/solicitud/{id}(id=${c.idCredito})}">Abrir</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ultimas)}"><td colspan="3" class="vacio">No hay solicitudes pendientes.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

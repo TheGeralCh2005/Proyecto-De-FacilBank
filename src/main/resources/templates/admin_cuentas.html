@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cuentas bancarias')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-cuentas')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Cuentas bancarias</h1>
+                <p class="subtitulo">Todas las cuentas del banco con su titular, saldo y estado.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton secundario" th:href="@{/reportes/admin/cuentas(texto=${filtro.texto}, tipo=${filtro.tipo}, nivel=${filtro.nivel})}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/admin/cuentas}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Titular, DNI o número</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+                <div class="campo">
+                    <label for="tipo">Tipo</label>
+                    <select id="tipo" name="tipo">
+                        <option value="">Todos</option>
+                        <option value="AHORRO" th:selected="${filtro.tipo == 'AHORRO'}">Ahorro</option>
+                        <option value="CORRIENTE" th:selected="${filtro.tipo == 'CORRIENTE'}">Corriente</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="nivel">Estado</label>
+                    <select id="nivel" name="nivel">
+                        <option value="">Todos</option>
+                        <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == filtro.nivel}"
+                                th:text="${e == 'ACTIVA'} ? 'Activas' : (${e == 'BLOQUEADA'} ? 'Bloqueadas' : 'Cerradas')">Estado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Buscar</button>
+                <a class="boton secundario" th:href="@{/admin/cuentas}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Número</th><th>Titular</th><th>Tipo</th><th class="num">Saldo (S/)</th><th>Apertura</th><th>Estado</th><th>Cambiar estado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${pagina.contenido}">
+                    <td class="nowrap"><strong th:text="${c.numeroCuenta}">001</strong></td>
+                    <td class="celda-doble">
+                        <a class="enlace" th:href="@{/admin/clientes/{id}(id=${c.idCliente})}" th:text="${c.clienteNombre}">Titular</a>
+                        <span class="secundario-texto" th:text="'DNI ' + ${c.clienteDni}">DNI</span>
+                    </td>
+                    <td th:text="${c.tipo == 'AHORRO'} ? 'Ahorro' : 'Corriente'">Ahorro</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(c.saldo, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="nowrap" th:text="${c.fechaApertura != null} ? ${#temporals.format(c.fechaApertura, 'dd/MM/yyyy')} : '—'">fecha</td>
+                    <td><span th:replace="~{fragments :: estado(${c.estado})}"></span></td>
+                    <td>
+                        <form th:if="${c.estado != 'CERRADA'}" class="form-linea" th:action="@{/admin/cuentas/estado}" method="post"
+                              th:attr="data-confirmar='Vas a cambiar el estado de la cuenta ' + ${c.numeroCuenta} + '.'">
+                            <input type="hidden" name="cuenta" th:value="${c.numeroCuenta}">
+                            <input type="hidden" name="volver" value="/admin/cuentas">
+                            <select name="estado" aria-label="Nuevo estado">
+                                <option value="ACTIVA" th:selected="${c.estado == 'ACTIVA'}">Activa</option>
+                                <option value="BLOQUEADA" th:selected="${c.estado == 'BLOQUEADA'}">Bloqueada</option>
+                                <option value="CERRADA">Cerrada</option>
+                            </select>
+                            <button class="boton secundario chico" type="submit">Aplicar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="7" class="vacio">No se encontraron cuentas.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/admin/cuentas', ${filtro})}"></div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

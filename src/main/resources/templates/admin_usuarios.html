@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Usuarios')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-usuarios')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Usuarios</h1>
+                <p class="subtitulo">Trabajadores y clientes con acceso al sistema.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/admin/usuarios/nuevo}"><svg class="ico"><use href="#i-mas"/></svg>Nuevo trabajador</a>
+                <a class="boton secundario" th:href="@{/reportes/admin/usuarios(texto=${filtro.texto}, tipo=${filtro.tipo}, nivel=${filtro.nivel})}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/admin/usuarios}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Usuario o nombre</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+                <div class="campo">
+                    <label for="tipo">Rol</label>
+                    <select id="tipo" name="tipo">
+                        <option value="">Todos</option>
+                        <option th:each="r : ${roles}" th:value="${r.nombre}" th:selected="${r.nombre == filtro.tipo}" th:text="${r.etiqueta}">Rol</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="nivel">Estado</label>
+                    <select id="nivel" name="nivel">
+                        <option value="">Todos</option>
+                        <option th:each="e : ${estados}" th:value="${e}" th:selected="${e == filtro.nivel}"
+                                th:text="${ {'ACTIVO':'Activos','PENDIENTE':'Solicitud pendiente','POR_ACTIVAR':'Aprobados por activar','RECHAZADO':'Rechazados','BLOQUEADO':'Bloqueados','INACTIVO':'Inactivos'}[e] }">Estado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Buscar</button>
+                <a class="boton secundario" th:href="@{/admin/usuarios}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th class="num">Intentos</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${pagina.contenido}">
+                    <td class="celda-doble">
+                        <strong th:text="${u.nombreCompleto != null} ? ${u.nombreCompleto} : ${u.username}">Nombre</strong>
+                        <span class="secundario-texto" th:text="${u.username}">usuario</span>
+                    </td>
+                    <td th:text="${u.rolEtiqueta}">Rol</td>
+                    <td><span th:replace="~{fragments :: estado(${u.estadoCuenta})}"></span></td>
+                    <td class="nowrap" th:text="${u.ultimoAcceso != null} ? ${#temporals.format(u.ultimoAcceso, 'dd/MM/yyyy HH:mm')} : 'Nunca'">fecha</td>
+                    <td class="num" th:text="${u.intentosFallidos}">0</td>
+                    <td class="num"><a class="boton secundario chico" th:href="@{/admin/usuarios/{id}(id=${u.idUsuario})}">Gestionar</a></td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="6" class="vacio">No se encontraron usuarios.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/admin/usuarios', ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Comprobante')}"><title>FacilBank</title></head>
+<body class="rol-cajero">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('caja-panel')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/cajero/panel}"><svg class="ico"><use href="#i-flecha"/></svg>Volver al panel</a>
+        <header class="encabezado">
+            <div>
+                <h1>Comprobante de operación</h1>
+                <p class="subtitulo">Entrega una copia impresa al cliente.</p>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="button" data-imprimir><svg class="ico"><use href="#i-imprimir"/></svg>Imprimir</button>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="comprobante">
+            <div class="comprobante-cab">
+                <div>
+                    <h2>Facil<span style="color:var(--acento)">Bank</span></h2>
+                    <span th:text="${movimiento.tipoLegible}">Operación</span>
+                </div>
+                <span class="tarjeta-tipo" th:text="${movimiento.numeroComprobante}">C-000001</span>
+            </div>
+            <div class="comprobante-cuerpo">
+                <p class="comprobante-monto"><small>S/</small><span th:text="${#numbers.formatDecimal(movimiento.monto, 1, 'COMMA', 2, 'POINT')}">0.00</span></p>
+                <dl>
+                    <dt>Fecha y hora</dt><dd th:text="${#temporals.format(movimiento.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd>
+                    <dt>Titular</dt><dd th:text="${movimiento.clienteNombre}">Cliente</dd>
+                    <dt>DNI</dt><dd th:text="${movimiento.clienteDni}">00000000</dd>
+                    <dt>Cuenta</dt><dd th:text="${movimiento.numeroCuenta}">001</dd>
+                    <dt>Concepto</dt><dd th:text="${movimiento.descripcion}">Detalle</dd>
+                    <dt>Saldo resultante</dt><dd th:text="'S/ ' + ${#numbers.formatDecimal(movimiento.saldoPosterior, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd>
+                    <dt>Atendido por</dt><dd th:text="${movimiento.registradoPor}">cajero</dd>
+                </dl>
+            </div>
+            <p class="comprobante-pie">Documento informativo generado por el sistema. Conserve este comprobante.</p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Revisar solicitud')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral(${base == '/admin/solicitudes' ? 'admin-solicitudes' : 'caja-solicitudes'})}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{__${base}__}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a las solicitudes</a>
+        <header class="encabezado">
+            <div>
+                <h1 th:text="'Solicitud ' + ${solicitud.codigo}">Solicitud</h1>
+                <p class="subtitulo" th:text="${solicitud.cliente.nombreCompleto} + ' · DNI ' + ${solicitud.cliente.dni}">Cliente</p>
+            </div>
+            <div class="acciones">
+                <span th:replace="~{fragments :: estado(${solicitud.estado})}"></span>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <ol class="pasos">
+            <li class="paso hecho">Registro web</li>
+            <li class="paso" th:classappend="${solicitud.pendiente} ? 'actual' : (${solicitud.rechazada} ? 'hecho rechazado' : 'hecho')"
+                th:text="${solicitud.rechazada} ? 'Rechazada' : 'Revisión'">Revisión</li>
+            <li class="paso" th:classappend="${solicitud.aprobada} ? 'actual' : (${solicitud.activa} ? 'hecho' : '')">Crear cuenta</li>
+            <li class="paso" th:classappend="${solicitud.activa} ? 'hecho' : ''">Cuenta activa</li>
+        </ol>
+
+        <div class="rejilla dos">
+            <div>
+                <section class="panel" style="margin-bottom:22px">
+                    <h2>Datos del solicitante</h2>
+                    <dl class="ficha">
+                        <div><dt>Nombres</dt><dd th:text="${solicitud.cliente.nombres}">Nombres</dd></div>
+                        <div><dt>Apellidos</dt><dd th:text="${solicitud.cliente.apellidos}">Apellidos</dd></div>
+                        <div><dt>DNI</dt><dd th:text="${solicitud.cliente.dni}">DNI</dd></div>
+                        <div><dt>Correo</dt><dd th:text="${solicitud.cliente.email}">correo</dd></div>
+                        <div><dt>Celular</dt><dd th:text="${solicitud.cliente.telefono}">tel</dd></div>
+                        <div><dt>Dirección</dt><dd th:text="${solicitud.cliente.direccion != null} ? ${solicitud.cliente.direccion} : 'No indicó'">dir</dd></div>
+                        <div><dt>Usuario creado</dt><dd th:text="${solicitud.cliente.username}">usuario</dd></div>
+                        <div><dt>Cuenta solicitada</dt><dd th:text="${solicitud.tipoCuentaLegible}">Ahorro</dd></div>
+                        <div><dt>Fecha de registro</dt><dd th:text="${#temporals.format(solicitud.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                    </dl>
+                </section>
+
+                <section class="panel verificacion" style="margin-bottom:22px"
+                         th:if="${solicitud.pendiente or solicitud.verificadaReniec}">
+                    <div class="panel-cab">
+                        <div>
+                            <h2>Verificación de identidad</h2>
+                            <p class="subtitulo">Compara los datos registrados con el padrón de RENIEC.</p>
+                        </div>
+                        <span th:if="${solicitud.verificadaReniec}" class="estado"
+                              th:classappend="${solicitud.identidadConfirmada} ? 'estado-ACTIVO' : 'estado-RECHAZADA'"
+                              th:text="${solicitud.identidadConfirmada} ? 'Coincide' : 'No coincide'">Coincide</span>
+                    </div>
+                    <div class="aviso error" th:if="${!reniecConfigurado and !solicitud.verificadaReniec}">
+                        La consulta a RENIEC no está configurada. Verifica el DNI físico del solicitante antes de aprobar.
+                    </div>
+                    <table class="tabla compacta comparacion" th:if="${solicitud.verificadaReniec}">
+                        <thead><tr><th></th><th>Registrado por el cliente</th><th>RENIEC</th></tr></thead>
+                        <tbody>
+                        <tr><td>DNI</td><td th:text="${solicitud.cliente.dni}">DNI</td><td th:text="${solicitud.cliente.dni}">DNI</td></tr>
+                        <tr><td>Nombre completo</td>
+                            <td th:text="${solicitud.cliente.nombreCompleto}">Nombre</td>
+                            <td><strong th:text="${solicitud.reniecNombres}">Nombre RENIEC</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <p class="ayuda" th:if="${solicitud.verificadaReniec}"
+                       th:text="'Consultado el ' + ${#temporals.format(solicitud.reniecFecha, 'dd/MM/yyyy HH:mm')}">fecha</p>
+                    <form th:if="${reniecConfigurado and solicitud.pendiente and !solicitud.verificadaReniec}"
+                          th:action="@{__${base}__/{id}/reniec(id=${solicitud.idSolicitud})}" method="post">
+                        <button class="boton" type="submit"><svg class="ico"><use href="#i-escudo"/></svg>Consultar DNI en RENIEC</button>
+                    </form>
+                </section>
+
+                <section class="panel" th:if="${solicitud.pendiente}">
+                    <h2>Decisión</h2>
+                    <p class="subtitulo" th:text="${reniecConfigurado} ? 'Solo puedes aprobar si los datos coinciden con RENIEC.' : 'Verifica la identidad con el DNI antes de aprobar.'">Verifica</p>
+                    <form th:action="@{__${base}__/{id}/aprobar(id=${solicitud.idSolicitud})}" method="post"
+                          th:attr="data-confirmar='Vas a aprobar la solicitud ' + ${solicitud.codigo} + ' de ' + ${solicitud.cliente.nombreCompleto} + '.'">
+                        <div class="campo">
+                            <label for="observacion">Observación de aprobación (opcional)</label>
+                            <input id="observacion" name="observacion" maxlength="300">
+                        </div>
+                        <button class="boton exito" type="submit" th:disabled="${reniecConfigurado and !solicitud.identidadConfirmada}"
+                                th:title="${reniecConfigurado and !solicitud.identidadConfirmada} ? 'Primero confirma la identidad con RENIEC' : ''">
+                            <svg class="ico"><use href="#i-escudo"/></svg>Aprobar solicitud</button>
+                    </form>
+                    <hr class="separador">
+                    <form th:action="@{__${base}__/{id}/rechazar(id=${solicitud.idSolicitud})}" method="post"
+                          th:attr="data-confirmar='Vas a rechazar la solicitud ' + ${solicitud.codigo} + '. El cliente verá el motivo.'">
+                        <div class="campo">
+                            <label for="motivo">Motivo del rechazo</label>
+                            <textarea id="motivo" name="motivo" minlength="10" maxlength="300" required
+                                      placeholder="Ej.: El DNI no coincide con los datos registrados en RENIEC."
+                                      th:text="${solicitud.verificadaReniec and !solicitud.identidadConfirmada} ? 'Los nombres registrados no coinciden con los de RENIEC para el DNI ' + ${solicitud.cliente.dni} + '.' : ''"></textarea>
+                            <div class="ayuda">El cliente verá este texto al consultar su solicitud.</div>
+                        </div>
+                        <button class="boton peligro" type="submit">Rechazar solicitud</button>
+                    </form>
+                </section>
+
+                <section class="panel" th:if="${solicitud.aprobada}">
+                    <h2>Crear y activar la cuenta</h2>
+                    <p class="subtitulo">Se asigna un número de cuenta único y el cliente podrá ingresar de inmediato.</p>
+                    <form th:action="@{__${base}__/{id}/activar(id=${solicitud.idSolicitud})}" method="post"
+                          th:attr="data-confirmar='Vas a crear la cuenta de ' + ${solicitud.cliente.nombreCompleto} + ' y activarla.'">
+                        <div class="fila-campos">
+                            <div class="campo">
+                                <label for="tipoCuenta">Tipo de cuenta</label>
+                                <select id="tipoCuenta" name="tipoCuenta" required>
+                                    <option th:each="t : ${tipos}" th:value="${t}" th:selected="${t == solicitud.tipoCuenta}"
+                                            th:text="${t == 'AHORRO'} ? 'Ahorro' : 'Corriente'">Ahorro</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Número que se asignará</label>
+                                <div class="dato-fijo" th:text="${numeroSugerido}">001-0000001</div>
+                            </div>
+                            <div class="campo">
+                                <label for="deposito">Depósito de apertura (S/)</label>
+                                <input id="deposito" name="deposito" type="number" step="0.01" min="0" max="50000" value="0">
+                            </div>
+                        </div>
+                        <div class="acciones">
+                            <button class="boton exito" type="submit"><svg class="ico"><use href="#i-cuentas"/></svg>Crear y activar cuenta</button>
+                        </div>
+                    </form>
+                    <hr class="separador">
+                    <form th:action="@{__${base}__/{id}/rechazar(id=${solicitud.idSolicitud})}" method="post" class="form-linea"
+                          th:attr="data-confirmar='Vas a anular la aprobación y rechazar la solicitud ' + ${solicitud.codigo} + '.'">
+                        <input name="motivo" minlength="10" maxlength="300" required placeholder="Motivo para anular la aprobación" aria-label="Motivo">
+                        <button class="boton secundario chico" type="submit">Rechazar</button>
+                    </form>
+                </section>
+
+                <section class="panel" th:if="${solicitud.activa or solicitud.rechazada}">
+                    <h2>Resolución</h2>
+                    <dl class="ficha">
+                        <div th:if="${solicitud.numeroCuenta != null}"><dt>Cuenta asignada</dt><dd class="grande" th:text="${solicitud.numeroCuenta}">001</dd></div>
+                        <div th:if="${solicitud.fechaActivacion != null}"><dt>Activada el</dt><dd th:text="${#temporals.format(solicitud.fechaActivacion, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                        <div th:if="${solicitud.fechaRevision != null}"><dt>Revisada el</dt><dd th:text="${#temporals.format(solicitud.fechaRevision, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                    </dl>
+                    <p th:if="${solicitud.motivo != null}" th:classappend="${solicitud.rechazada} ? 'motivo-rechazo' : 'nota-resolucion'" th:text="${solicitud.motivo}">Motivo</p>
+                </section>
+            </div>
+
+            <aside class="ayuda-panel" aria-label="Seguimiento">
+                <h2>Seguimiento</h2>
+                <ul>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-reloj"/></svg></span><div><strong>Recibida</strong><span th:text="${#temporals.format(solicitud.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</span></div></li>
+                    <li th:if="${solicitud.revisor != null}"><span class="ico-caja"><svg class="ico"><use href="#i-usuario"/></svg></span><div><strong>Atendida por</strong><span th:text="${solicitud.revisor}">revisor</span></div></li>
+                    <li th:if="${solicitud.motivo != null and !solicitud.rechazada}"><span class="ico-caja"><svg class="ico"><use href="#i-bitacora"/></svg></span><div><strong>Observación</strong><span th:text="${solicitud.motivo}">obs</span></div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-escudo"/></svg></span><div><strong>Acceso del cliente</strong><span th:text="${solicitud.activa} ? 'Habilitado con su usuario ' + ${solicitud.cliente.username} : 'Bloqueado hasta activar la cuenta'">acceso</span></div></li>
+                </ul>
+                <img class="ilustracion-panel" th:src="@{/img/ventanilla.svg}" alt="">
+            </aside>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

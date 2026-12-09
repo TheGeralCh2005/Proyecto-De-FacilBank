@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nuevo cliente')}"><title>FacilBank</title></head>
+<body class="rol-cajero">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('clientes')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/cajero/clientes}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a clientes</a>
+        <header class="encabezado">
+            <div>
+                <h1>Registrar cliente</h1>
+                <p class="subtitulo">Se crea el cliente, su usuario de banca en línea y su primera cuenta.</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <div class="rejilla dos">
+            <form class="panel" th:action="@{/cajero/clientes/nuevo}" method="post"
+                  data-confirmar="Vas a registrar a {nombres} {apellidos} con DNI {dni} y abrir su cuenta.">
+                <h2>Datos del cliente</h2>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="dni">DNI</label>
+                        <div class="campo-boton">
+                            <input id="dni" name="dni" inputmode="numeric" pattern="\d{8}" maxlength="8" required autofocus>
+                            <button class="boton secundario chico" type="button" th:if="${reniecConfigurado}"
+                                    data-reniec th:attr="data-url=@{/cajero/clientes/reniec}">RENIEC</button>
+                        </div>
+                        <div class="ayuda" data-reniec-estado th:if="${reniecConfigurado}">Completa nombres y apellidos desde RENIEC.</div>
+                    </div>
+                    <div class="campo">
+                        <label for="telefono">Teléfono</label>
+                        <input id="telefono" name="telefono" inputmode="numeric" pattern="\d{6,15}" maxlength="15">
+                    </div>
+                    <div class="campo">
+                        <label for="nombres">Nombres</label>
+                        <input id="nombres" name="nombres" maxlength="80" required>
+                    </div>
+                    <div class="campo">
+                        <label for="apellidos">Apellidos</label>
+                        <input id="apellidos" name="apellidos" maxlength="80" required>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="email">Correo electrónico</label>
+                    <input id="email" name="email" type="email" maxlength="100">
+                </div>
+                <div class="campo">
+                    <label for="direccion">Dirección</label>
+                    <input id="direccion" name="direccion" maxlength="150">
+                </div>
+
+                <h2 style="margin-top:8px">Primera cuenta</h2>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="tipoCuenta">Tipo de cuenta</label>
+                        <select id="tipoCuenta" name="tipoCuenta" required>
+                            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t == 'AHORRO'} ? 'Ahorro' : 'Corriente'">Ahorro</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="montoInicial">Depósito de apertura (S/)</label>
+                        <input id="montoInicial" name="montoInicial" type="number" step="0.01" min="0" value="0">
+                    </div>
+                </div>
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-usuarios"/></svg>Registrar cliente</button>
+            </form>
+
+            <aside class="ayuda-panel" aria-label="Recomendaciones">
+                <h2>Cómo queda el acceso</h2>
+                <ul>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-usuario"/></svg></span><div><strong>Usuario automático</strong>Se arma con la inicial del nombre y el apellido.</div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-escudo"/></svg></span><div><strong>Clave inicial</strong>Es el número de DNI y el cliente debe cambiarla al ingresar.</div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-cuentas"/></svg></span><div><strong>Número de cuenta</strong>El sistema lo genera y nunca se repite.</div></li>
+                </ul>
+                <img class="ilustracion-panel" th:src="@{/img/seguridad.svg}" alt="">
+            </aside>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

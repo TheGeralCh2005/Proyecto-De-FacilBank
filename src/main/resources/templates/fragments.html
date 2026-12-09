@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title th:text="${titulo} + ' | FacilBank'">FacilBank</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Montserrat:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/facilbank.css(v=51)}">
+    <script defer th:src="@{/js/facilbank.js(v=51)}"></script>
+</head>
+<body>
+<svg th:fragment="iconos" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-cuentas" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-1z"/><circle cx="16" cy="13.5" r="1"/></symbol>
+    <symbol id="i-movimientos" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+    <symbol id="i-transferir" viewBox="0 0 24 24"><path d="M4 8h15l-3-3M20 16H5l3 3"/></symbol>
+    <symbol id="i-pagos" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-credito" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></symbol>
+    <symbol id="i-pendientes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-resueltas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></symbol>
+    <symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></symbol>
+    <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-usuarios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.5-5.5 7-5.5s7 2 7 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.7 4 2.6 4 5.5"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-ingreso" viewBox="0 0 24 24"><path d="M17 7L7 17M7 9v8h8"/></symbol>
+    <symbol id="i-egreso" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-luz" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></symbol>
+    <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+    <symbol id="i-telefono" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-internet" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9.5 9.5 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-mas-opciones" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+    <symbol id="i-llave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-solicitud" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8.5 15l2.5 2.5 4.5-4.5"/></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-billetes" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-deposito" viewBox="0 0 24 24"><path d="M12 3v10m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-retiro" viewBox="0 0 24 24"><path d="M12 13V3m0 0L8 7m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-bitacora" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></symbol>
+    <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M5 18h14"/></symbol>
+    <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+    <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-sucursal" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9M9 19v-5h6v5"/></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-ojo-tachado" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<aside th:fragment="lateral(activo)" class="lateral" aria-label="Menú principal">
+    <script>try { if (localStorage.getItem('fb-lateral') === 'fija') { document.documentElement.classList.add('lateral-fija'); } } catch (e) { }</script>
+    <svg th:replace="~{fragments :: iconos}"></svg>
+    <div class="barra-movil">
+        <a class="marca" th:href="@{${session.inicio != null ? session.inicio : '/login'}}">
+            <img class="logo" th:src="@{/img/marca-f.svg}" src="/img/marca-f.svg" alt="" width="34" height="34"><span>Facil <b>Bank</b></span>
+        </a>
+        <a class="avatar avatar-movil" th:href="@{/perfil}" aria-label="Mi perfil">
+            <img th:if="${session.foto != null}" th:src="@{'/fotos/' + ${session.foto}}" alt="">
+            <span th:if="${session.foto == null}" th:text="${session.iniciales}">A</span>
+        </a>
+        <button class="boton-menu" type="button" data-abrir-menu aria-controls="cajon" aria-expanded="false" aria-label="Abrir menú">
+            <svg class="ico"><use href="#i-menu"/></svg>
+        </button>
+    </div>
+    <div class="velo" data-cerrar-menu></div>
+    <div class="cajon" id="cajon">
+    <span class="lateral-fondo" aria-hidden="true"><span class="anillo-giro"></span><span class="anillo-fijo"></span><span class="brillo"></span></span>
+    <button class="boton-menu cerrar-cajon" type="button" data-cerrar-menu aria-label="Cerrar menú">
+        <svg class="ico"><use href="#i-cerrar"/></svg>
+    </button>
+    <div class="lateral-cabeza">
+        <a class="marca" th:href="@{${session.inicio != null ? session.inicio : '/login'}}">
+            <span class="logo-caja"><img class="logo" th:src="@{/img/marca-f.svg}" src="/img/marca-f.svg" alt="" width="40" height="40"></span>
+            <span class="txt">Facil <b>Bank</b></span>
+        </a>
+        <button class="fijar-lateral" type="button" data-fijar-lateral aria-pressed="false" title="Mantener menú abierto">
+            <svg class="ico"><use href="#i-pin"/></svg>
+        </button>
+    </div>
+    <span class="rol-chip txt" th:text="${session.rolEtiqueta != null} ? ${session.rolEtiqueta} : 'Banca en línea'">Banca en línea</span>
+
+    <nav class="menu" aria-label="Navegación" th:with="p=${permisos != null ? permisos : {}}">
+        <span class="deslizador" aria-hidden="true"></span>
+        <th:block th:if="${#lists.contains(p, 'ADMIN_PANEL')}"><a th:href="@{/admin/panel}" th:classappend="${activo == 'admin-panel'} ? 'activo'"><svg class="ico"><use href="#i-panel"/></svg><span class="txt">Panel general</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ADMIN_ROLES')}"><a th:href="@{/admin/roles}" th:classappend="${activo == 'admin-roles'} ? 'activo'"><svg class="ico"><use href="#i-llave"/></svg><span class="txt">Roles y permisos</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ADMIN_USUARIOS')}"><a th:href="@{/admin/usuarios}" th:classappend="${activo == 'admin-usuarios'} ? 'activo'"><svg class="ico"><use href="#i-usuarios"/></svg><span class="txt">Usuarios</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ADMIN_CLIENTES')}"><a th:href="@{/admin/clientes}" th:classappend="${activo == 'admin-clientes'} ? 'activo'"><svg class="ico"><use href="#i-usuario"/></svg><span class="txt">Clientes</span></a>
+            <a th:href="@{/admin/cuentas}" th:classappend="${activo == 'admin-cuentas'} ? 'activo'"><svg class="ico"><use href="#i-cuentas"/></svg><span class="txt">Cuentas bancarias</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ADMIN_SOLICITUDES')}"><a th:href="@{/admin/solicitudes}" th:classappend="${activo == 'admin-solicitudes'} ? 'activo'"><svg class="ico"><use href="#i-solicitud"/></svg><span class="txt">Solicitudes</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ADMIN_REPORTES')}"><a th:href="@{/admin/reportes}" th:classappend="${activo == 'admin-reportes'} ? 'activo'"><svg class="ico"><use href="#i-grafico"/></svg><span class="txt">Estadísticas y reportes</span></a></th:block>
+
+        <th:block th:if="${#lists.contains(p, 'CLIENTE_RESUMEN')}"><a th:href="@{/cliente/dashboard}" th:classappend="${activo == 'inicio'} ? 'activo'"><svg class="ico"><use href="#i-panel"/></svg><span class="txt">Resumen</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CLIENTE_MOVIMIENTOS')}"><a th:href="@{/cliente/movimientos}" th:classappend="${activo == 'movimientos'} ? 'activo'"><svg class="ico"><use href="#i-movimientos"/></svg><span class="txt">Movimientos</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CLIENTE_TRANSFERENCIAS')}"><a th:href="@{/cliente/transferencia}" th:classappend="${activo == 'transferir'} ? 'activo'"><svg class="ico"><use href="#i-transferir"/></svg><span class="txt">Transferir</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CLIENTE_PAGOS')}"><a th:href="@{/cliente/pagos}" th:classappend="${activo == 'pagos'} ? 'activo'"><svg class="ico"><use href="#i-pagos"/></svg><span class="txt">Pagar servicios</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CLIENTE_CREDITOS')}"><a th:href="@{/cliente/credito}" th:classappend="${activo == 'credito'} ? 'activo'"><svg class="ico"><use href="#i-credito"/></svg><span class="txt">Créditos</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CLIENTE_RESUMEN')}"><a th:href="@{/cliente/notificaciones}" th:classappend="${activo == 'notificaciones'} ? 'activo'">
+            <span class="ico-caja"><svg class="ico"><use href="#i-campana"/></svg><span class="punto-ico" th:if="${sinLeer != null and sinLeer > 0}"></span></span><span class="txt">Notificaciones</span>
+            <span class="globo txt" th:if="${sinLeer != null and sinLeer > 0}" th:text="${sinLeer}">0</span>
+        </a></th:block>
+
+        <th:block th:if="${#lists.contains(p, 'ASESOR_PANEL')}"><a th:href="@{/asesor/panel}" th:classappend="${activo == 'asesor-panel'} ? 'activo'"><svg class="ico"><use href="#i-panel"/></svg><span class="txt">Panel de créditos</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ASESOR_SOLICITUDES')}"><a th:href="@{/asesor/solicitudes}" th:classappend="${activo == 'pendientes'} ? 'activo'"><svg class="ico"><use href="#i-pendientes"/></svg><span class="txt">Créditos pendientes</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'ASESOR_RESUELTAS')}"><a th:href="@{/asesor/resueltas}" th:classappend="${activo == 'resueltas'} ? 'activo'"><svg class="ico"><use href="#i-resueltas"/></svg><span class="txt">Créditos resueltos</span></a></th:block>
+
+        <th:block th:if="${#lists.contains(p, 'CAJA_PANEL')}"><a th:href="@{/cajero/panel}" th:classappend="${activo == 'caja-panel'} ? 'activo'"><svg class="ico"><use href="#i-panel"/></svg><span class="txt">Panel de caja</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CAJA_SOLICITUDES')}"><a th:href="@{/cajero/solicitudes}" th:classappend="${activo == 'caja-solicitudes'} ? 'activo'"><svg class="ico"><use href="#i-solicitud"/></svg><span class="txt">Solicitudes de apertura</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CAJA_DEPOSITOS')}"><a th:href="@{/cajero/deposito}" th:classappend="${activo == 'deposito'} ? 'activo'"><svg class="ico"><use href="#i-deposito"/></svg><span class="txt">Depósitos</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CAJA_RETIROS')}"><a th:href="@{/cajero/retiro}" th:classappend="${activo == 'retiro'} ? 'activo'"><svg class="ico"><use href="#i-retiro"/></svg><span class="txt">Retiros</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CAJA_CUENTAS')}"><a th:href="@{/cajero/cuentas}" th:classappend="${activo == 'cuentas'} ? 'activo'"><svg class="ico"><use href="#i-cuentas"/></svg><span class="txt">Consultar cuentas</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'CAJA_CLIENTES')}"><a th:href="@{/cajero/clientes}" th:classappend="${activo == 'clientes'} ? 'activo'"><svg class="ico"><use href="#i-usuarios"/></svg><span class="txt">Clientes</span></a></th:block>
+
+        <th:block th:if="${#lists.contains(p, 'AUDITORIA_PANEL')}"><a th:href="@{/auditor/panel}" th:classappend="${activo == 'auditor-panel'} ? 'activo'"><svg class="ico"><use href="#i-panel"/></svg><span class="txt">Panel de auditoría</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'AUDITORIA_BITACORA')}"><a th:href="@{/auditor/bitacora}" th:classappend="${activo == 'bitacora'} ? 'activo'"><svg class="ico"><use href="#i-bitacora"/></svg><span class="txt">Bitácora</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'AUDITORIA_TRANSACCIONES')}"><a th:href="@{/auditor/transacciones}" th:classappend="${activo == 'transacciones'} ? 'activo'"><svg class="ico"><use href="#i-movimientos"/></svg><span class="txt">Transacciones</span></a></th:block>
+        <th:block th:if="${#lists.contains(p, 'AUDITORIA_RIESGOS')}"><a th:href="@{/auditor/riesgos}" th:classappend="${activo == 'riesgos'} ? 'activo'"><svg class="ico"><use href="#i-alerta"/></svg><span class="txt">Riesgos</span></a></th:block>
+    </nav>
+
+    <div class="usuario">
+        <a class="usuario-datos" th:href="@{/perfil}" th:classappend="${activo == 'perfil'} ? 'activo'">
+            <span class="avatar-envoltura">
+                <span class="avatar">
+                    <img th:if="${session.foto != null}" th:src="@{'/fotos/' + ${session.foto}}" alt="Foto de perfil">
+                    <span th:if="${session.foto == null}" th:text="${session.iniciales}">A</span>
+                </span>
+                <span class="en-linea"></span>
+            </span>
+            <span class="txt usuario-textos">
+                <span class="nombre" th:text="${session.usuario}">Usuario</span>
+                <span class="rol"><i></i>Ver mi perfil</span>
+            </span>
+        </a>
+        <form th:action="@{/logout}" method="post" data-sin-carga>
+            <button class="btn-salir" type="submit" title="Cerrar sesión"><svg class="ico"><use href="#i-salir"/></svg><span class="txt">Cerrar sesión</span></button>
+        </form>
+    </div>
+    </div>
+    <nav class="barra-inferior" aria-label="Accesos rápidos"
+         th:if="${permisos != null and #lists.contains(permisos, 'CLIENTE_RESUMEN')}">
+        <a th:href="@{/cliente/dashboard}" th:classappend="${activo == 'inicio'} ? 'activo'"><svg class="ico"><use href="#i-panel"/></svg><span>Inicio</span></a>
+        <a th:if="${#lists.contains(permisos, 'CLIENTE_MOVIMIENTOS')}" th:href="@{/cliente/movimientos}" th:classappend="${activo == 'movimientos'} ? 'activo'"><svg class="ico"><use href="#i-movimientos"/></svg><span>Movimientos</span></a>
+        <a th:if="${#lists.contains(permisos, 'CLIENTE_TRANSFERENCIAS')}" th:href="@{/cliente/transferencia}" class="principal" th:classappend="${activo == 'transferir'} ? 'activo'"><svg class="ico"><use href="#i-transferir"/></svg><span>Transferir</span></a>
+        <a th:if="${#lists.contains(permisos, 'CLIENTE_PAGOS')}" th:href="@{/cliente/pagos}" th:classappend="${activo == 'pagos'} ? 'activo'"><svg class="ico"><use href="#i-pagos"/></svg><span>Pagar</span></a>
+        <button type="button" data-abrir-menu aria-controls="cajon"><svg class="ico"><use href="#i-mas-opciones"/></svg><span>Más</span>
+            <span class="punto" th:if="${sinLeer != null and sinLeer > 0}"></span></button>
+    </nav>
+</aside>
+
+<div th:fragment="mensajes">
+    <div class="aviso ok" th:if="${ok}" th:text="${ok}"></div>
+    <div class="aviso error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<span th:fragment="estado(valor)" class="estado" th:classappend="'estado-' + ${valor}"
+      th:with="etiquetas=${ {'SOLICITADO':'Solicitado','EN_EVALUACION':'En evaluación','APROBADO':'Aprobado','RECHAZADO':'Rechazado','DESEMBOLSADO':'Desembolsado','ACTIVA':'Activa','BLOQUEADA':'Bloqueada','CERRADA':'Cerrada','INFO':'Informativo','AVISO':'Aviso','ALERTA':'Alerta','PENDIENTE':'Pendiente','APROBADA':'Aprobada','RECHAZADA':'Rechazada','ACTIVO':'Activo','POR_ACTIVAR':'Por activar','BLOQUEADO':'Bloqueado','INACTIVO':'Inactivo'} }"
+      th:text="${etiquetas.containsKey(valor) ? etiquetas.get(valor) : valor}">Solicitado</span>
+
+<div th:fragment="paginacion(pagina, base, filtro)" class="paginacion" th:if="${pagina.total > 0}">
+    <span th:text="'Mostrando ' + ${pagina.desde} + ' a ' + ${pagina.hasta} + ' de ' + ${pagina.total} + ' registros'">Mostrando</span>
+    <div class="paginas">
+        <a th:if="${pagina.hayAnterior}" th:href="@{__${base}__(pagina=${pagina.pagina - 1}, tamano=${filtro.tamano}, texto=${filtro.texto}, tipo=${filtro.tipo}, nivel=${filtro.nivel}, cuenta=${filtro.cuenta}, desde=${filtro.desde}, hasta=${filtro.hasta}, montoMinimo=${filtro.montoMinimo}, montoMaximo=${filtro.montoMaximo})}">Anterior</a>
+        <span th:unless="${pagina.hayAnterior}" class="inactivo">Anterior</span>
+        <span class="actual" th:text="${pagina.pagina} + ' / ' + ${pagina.totalPaginas}">1 / 1</span>
+        <a th:if="${pagina.haySiguiente}" th:href="@{__${base}__(pagina=${pagina.pagina + 1}, tamano=${filtro.tamano}, texto=${filtro.texto}, tipo=${filtro.tipo}, nivel=${filtro.nivel}, cuenta=${filtro.cuenta}, desde=${filtro.desde}, hasta=${filtro.hasta}, montoMinimo=${filtro.montoMinimo}, montoMaximo=${filtro.montoMaximo})}">Siguiente</a>
+        <span th:unless="${pagina.haySiguiente}" class="inactivo">Siguiente</span>
+    </div>
+</div>
+
+<dialog th:fragment="dialogo" id="dialogo">
+    <div class="dialogo-cuerpo">
+        <h2>Confirma la operación</h2>
+        <p data-texto></p>
+    </div>
+    <div class="dialogo-pie">
+        <button class="boton secundario" type="button" data-cancelar>Cancelar</button>
+        <button class="boton" type="button" data-aceptar>Confirmar</button>
+    </div>
+</dialog>
+</body>
+</html>

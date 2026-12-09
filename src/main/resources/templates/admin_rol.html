@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${nuevo ? 'Nuevo rol' : 'Editar rol'})}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-roles')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/admin/roles}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a roles</a>
+        <header class="encabezado">
+            <div>
+                <h1 th:text="${nuevo} ? 'Nuevo rol' : 'Rol ' + ${rol.etiqueta}">Rol</h1>
+                <p class="subtitulo" th:text="${nuevo} ? 'Crea un perfil y elige sus funcionalidades.' : (${rol.sistema} ? 'Rol base del banco: puedes ajustar sus funcionalidades.' : 'Rol personalizado.')">desc</p>
+            </div>
+            <div class="acciones" th:if="${!nuevo}">
+                <span class="estado" th:classappend="${rol.activo} ? 'estado-ACTIVA' : 'estado-CERRADA'" th:text="${rol.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="panel" method="post" th:action="${nuevo} ? @{/admin/roles/nuevo} : @{/admin/roles/{id}(id=${rol.idRol})}"
+              th:attr="data-confirmar=${nuevo} ? 'Vas a crear el rol {etiqueta}.' : 'Vas a guardar los cambios del rol ' + ${rol.etiqueta} + '. Sus usuarios verán el nuevo menú de inmediato.'">
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="nombre">Código</label>
+                    <input th:if="${nuevo}" id="nombre" name="nombre" maxlength="30" pattern="[A-Za-z][A-Za-z0-9_ ]{2,29}" required
+                           th:value="${rol.nombre}" placeholder="SUPERVISOR_CAJA">
+                    <div th:unless="${nuevo}" class="dato-fijo" th:text="${rol.nombre}">COD</div>
+                </div>
+                <div class="campo">
+                    <label for="etiqueta">Nombre visible</label>
+                    <input id="etiqueta" name="etiqueta" maxlength="60" required th:value="${rol.etiqueta}" placeholder="Supervisor de caja">
+                </div>
+            </div>
+            <div class="campo">
+                <label for="descripcion">Descripción</label>
+                <input id="descripcion" name="descripcion" maxlength="200" th:value="${rol.descripcion}">
+            </div>
+            <label class="casilla" th:if="${!nuevo and !rol.esAdmin and !rol.esCliente}">
+                <input type="checkbox" name="activo" value="true" th:checked="${rol.activo}">
+                <span>Rol activo (si lo desactivas, sus usuarios no podrán ingresar)</span>
+            </label>
+            <input type="hidden" name="activo" value="true" th:if="${!nuevo and (rol.esAdmin or rol.esCliente)}">
+
+            <h2 class="titulo-seccion">Funcionalidades</h2>
+            <p class="subtitulo" th:if="${rol.esCliente}">El rol Cliente solo puede usar funciones de banca en línea.</p>
+            <p class="subtitulo" th:if="${!rol.esCliente}">Los roles de trabajadores no pueden usar la banca en línea de clientes.</p>
+            <p class="subtitulo" th:if="${rol.esAdmin}">Roles y permisos y Usuarios quedan siempre activos para no perder el control del sistema.</p>
+            <div class="permisos">
+                <fieldset class="permisos-grupo" th:each="grupo : ${catalogo}" data-grupo-permisos
+                          th:if="${(grupo.key == 'CLIENTE') == rol.esCliente}">
+                    <legend class="permisos-cab">
+                        <span th:text="${modulos.get(grupo.key)}">Módulo</span>
+                        <b data-contador>0/0</b>
+                        <button class="boton-texto" type="button" data-marcar-grupo>Marcar todo</button>
+                    </legend>
+                    <label class="permiso" th:each="p : ${grupo.value}">
+                        <input type="checkbox" name="permisos" th:value="${p.codigo}"
+                               th:checked="${#lists.contains(rol.permisos, p.codigo)}"
+                               th:disabled="${rol.esAdmin and (p.codigo == 'ADMIN_ROLES' or p.codigo == 'ADMIN_USUARIOS')}">
+                        <input type="hidden" name="permisos" th:value="${p.codigo}"
+                               th:if="${rol.esAdmin and (p.codigo == 'ADMIN_ROLES' or p.codigo == 'ADMIN_USUARIOS')}">
+                        <span><strong th:text="${p.nombre}">Permiso</strong><small th:text="${p.descripcion}">desc</small></span>
+                    </label>
+                </fieldset>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit" th:text="${nuevo} ? 'Crear rol' : 'Guardar cambios'">Guardar</button>
+                <a class="boton secundario" th:href="@{/admin/roles}">Cancelar</a>
+            </div>
+        </form>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

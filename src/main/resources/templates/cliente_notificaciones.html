@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notificaciones')}"><title>FacilBank</title></head>
+<body class="rol-cliente">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('notificaciones')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Notificaciones</h1>
+                <p class="subtitulo">Avisos sobre tus operaciones y el estado de tus créditos.</p>
+            </div>
+            <form th:action="@{/cliente/notificaciones/leer}" method="post">
+                <button class="boton secundario" type="submit">Marcar todas como leídas</button>
+            </form>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="notas">
+            <ul>
+                <li th:each="n : ${notificaciones}" th:classappend="${!n.leida} ? 'nota-nueva'">
+                    <span>
+                        <strong th:if="${!n.leida}" style="color:var(--tinta)">Nuevo · </strong>
+                        <span th:text="${n.mensaje}">Mensaje</span>
+                    </span>
+                    <time th:text="${#temporals.format(n.fecha, 'dd/MM/yyyy HH:mm')}">01/01 10:00</time>
+                </li>
+                <li th:if="${#lists.isEmpty(notificaciones)}" class="vacio">Todavía no tienes notificaciones.</li>
+            </ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

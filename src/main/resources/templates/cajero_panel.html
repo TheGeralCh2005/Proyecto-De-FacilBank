@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel de caja')}"><title>FacilBank</title></head>
+<body class="rol-cajero">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('caja-panel')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Panel de caja</h1>
+                <p class="subtitulo">Resumen de tu jornada y las operaciones que registraste hoy.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:if="${#lists.contains(permisos, 'CAJA_DEPOSITOS')}" th:href="@{/cajero/deposito}"><svg class="ico"><use href="#i-deposito"/></svg>Depósito</a>
+                <a class="boton secundario" th:if="${#lists.contains(permisos, 'CAJA_RETIROS')}" th:href="@{/cajero/retiro}"><svg class="ico"><use href="#i-retiro"/></svg>Retiro</a>
+                <a class="boton secundario" th:href="@{/reportes/cajero/operaciones}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="hero">
+            <div>
+                <span class="hero-etiqueta">Saldo de caja del día</span>
+                <span class="hero-valor"><small>S/</small><span th:attr="data-contar=${saldoCaja}"
+                      th:text="${#numbers.formatDecimal(saldoCaja, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+            </div>
+            <div class="hero-lado">
+                <strong th:text="${operaciones}">0</strong>
+                <span>operaciones registradas hoy</span>
+            </div>
+        </section>
+
+        <a class="franja-solicitudes" th:if="${#lists.contains(permisos, 'CAJA_SOLICITUDES') and (pendientes > 0 or porActivar > 0)}" th:href="@{/cajero/solicitudes}">
+            <span class="ico-caja"><svg class="ico"><use href="#i-solicitud"/></svg></span>
+            <span><strong th:text="${pendientes} + (${pendientes == 1} ? ' solicitud de apertura pendiente' : ' solicitudes de apertura pendientes')">0 pendientes</strong>
+                <small th:text="${porActivar} + (${porActivar == 1} ? ' aprobada espera su cuenta' : ' aprobadas esperan su cuenta')">0 por activar</small></span>
+            <span class="boton claro chico">Revisar ahora</span>
+        </a>
+
+        <section class="tiles">
+            <div class="tile">
+                <span class="tile-ico verde"><svg class="ico"><use href="#i-deposito"/></svg></span>
+                <div><span class="tile-etiqueta">Depósitos de hoy</span>
+                    <span class="tile-valor" th:text="'S/ ' + ${#numbers.formatDecimal(depositos, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico rojo"><svg class="ico"><use href="#i-retiro"/></svg></span>
+                <div><span class="tile-etiqueta">Retiros de hoy</span>
+                    <span class="tile-valor" th:text="'S/ ' + ${#numbers.formatDecimal(retiros, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico azul"><svg class="ico"><use href="#i-usuarios"/></svg></span>
+                <div><span class="tile-etiqueta">Clientes del banco</span><span class="tile-valor" th:text="${totalClientes}">0</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico oro"><svg class="ico"><use href="#i-sucursal"/></svg></span>
+                <div><span class="tile-etiqueta">Atenciones</span><span class="tile-valor" th:text="${operaciones}">0</span>
+                    <span class="tile-pie">en esta jornada</span></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-cab">
+                <div>
+                    <h2>Operaciones de hoy</h2>
+                    <p class="subtitulo" style="margin:0">Cada operación genera su comprobante.</p>
+                </div>
+                <label class="buscador">
+                    <svg class="ico"><use href="#i-buscar"/></svg>
+                    <input id="buscador-tabla" placeholder="Buscar cliente, cuenta o comprobante" aria-label="Buscar en las operaciones">
+                </label>
+            </div>
+            <div class="tabla-caja" style="box-shadow:none;border:0" data-filtrable>
+                <table class="tabla">
+                    <thead>
+                    <tr><th>Hora</th><th>Cliente</th><th>Cuenta</th><th>Operación</th><th>Comprobante</th>
+                        <th class="num">Monto (S/)</th><th class="num">Saldo (S/)</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${movimientos}">
+                        <td class="nowrap" th:text="${#temporals.format(m.fecha, 'HH:mm')}">10:00</td>
+                        <td class="celda-doble">
+                            <strong th:text="${m.clienteNombre}">Cliente</strong>
+                            <span class="secundario-texto" th:text="'DNI ' + ${m.clienteDni}">DNI</span>
+                        </td>
+                        <td class="nowrap" th:text="${m.numeroCuenta}">001</td>
+                        <td>
+                            <div class="mov">
+                                <span class="mov-ico" th:classappend="${m.ingreso} ? 'ingreso' : 'egreso'"><svg class="ico"><use th:href="${m.ingreso} ? '#i-ingreso' : '#i-egreso'"/></svg></span>
+                                <strong th:text="${m.tipoLegible}">Operación</strong>
+                            </div>
+                        </td>
+                        <td><span class="comprobante-chip" th:text="${m.numeroComprobante}">C-000001</span></td>
+                        <td class="num">
+                            <span th:class="${m.ingreso} ? 'monto-ingreso' : 'monto-egreso'"
+                                  th:text="(${m.ingreso} ? '+ ' : '− ') + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </td>
+                        <td class="num" th:text="${m.saldoPosterior != null} ? ${#numbers.formatDecimal(m.saldoPosterior, 1, 'COMMA', 2, 'POINT')} : '—'">0.00</td>
+                        <td class="num"><a class="boton secundario chico" th:href="@{/cajero/comprobante/{id}(id=${m.idMovimiento})}"><svg class="ico ico-sm"><use href="#i-imprimir"/></svg>Ver</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(movimientos)}" data-vacio><td colspan="8" class="vacio">Todavía no registraste operaciones hoy.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p id="sin-coincidencias" class="vacio" hidden>Ninguna operación coincide con la búsqueda.</p>
+        </section>
+
+        <section class="ayuda-franja">
+            <ul>
+                <li><span class="ico-caja"><svg class="ico"><use href="#i-escudo"/></svg></span><div><strong>Verifica la identidad</strong>Pide el DNI antes de registrar cualquier operación.</div></li>
+                <li><span class="ico-caja"><svg class="ico"><use href="#i-billetes"/></svg></span><div><strong>Límite por operación</strong>Hasta S/ 30,000.00 en ventanilla.</div></li>
+                <li><span class="ico-caja"><svg class="ico"><use href="#i-imprimir"/></svg></span><div><strong>Entrega el comprobante</strong>Cada movimiento genera un número único.</div></li>
+            </ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

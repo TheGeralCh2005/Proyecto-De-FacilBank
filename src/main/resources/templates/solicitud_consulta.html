@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Consultar solicitud')}"><title>FacilBank</title></head>
+<body>
+<svg th:replace="~{fragments :: iconos}"></svg>
+<div class="pagina-publica">
+    <a class="marca oscura" th:href="@{/login}"><img class="logo" th:src="@{/img/marca-f.svg}" src="/img/marca-f.svg" alt="" width="40" height="40"><span>Facil <b>Bank</b></span></a>
+    <form class="panel tarjeta-publica" th:action="@{/solicitud/consulta}" method="post">
+        <span class="icono-publico"><svg class="ico"><use href="#i-solicitud"/></svg></span>
+        <h1>Consulta tu solicitud</h1>
+        <p class="subtitulo">Ingresa el código que recibiste al registrarte y tu DNI.</p>
+        <div class="aviso error" th:if="${error}" th:text="${error}"></div>
+        <div class="campo">
+            <label for="codigo">Código de solicitud</label>
+            <input id="codigo" name="codigo" maxlength="20" placeholder="SOL-2026-000001" required autofocus
+                   th:value="${codigo}" autocomplete="off">
+        </div>
+        <div class="campo">
+            <label for="dni">DNI</label>
+            <input id="dni" name="dni" inputmode="numeric" pattern="\d{8}" maxlength="8" required autocomplete="off">
+        </div>
+        <button class="boton ancho" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Consultar estado</button>
+        <p class="login-pie">También puedes <a class="enlace" th:href="@{/login}">iniciar sesión</a> con el usuario que creaste.</p>
+    </form>
+</div>
+</body>
+</html>

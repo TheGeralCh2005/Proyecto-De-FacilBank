@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bitácora')}"><title>FacilBank</title></head>
+<body class="rol-auditor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('bitacora')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Bitácora del sistema</h1>
+                <p class="subtitulo">Accesos, operaciones y cambios registrados por cada usuario.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/reportes/auditor/bitacora(texto=${filtro.texto}, nivel=${filtro.nivel}, desde=${filtro.desde}, hasta=${filtro.hasta})}">
+                    <svg class="ico"><use href="#i-descargar"/></svg>Descargar Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/auditor/bitacora}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Usuario, acción o detalle</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+                <div class="campo">
+                    <label for="nivel">Nivel</label>
+                    <select id="nivel" name="nivel">
+                        <option value="">Todos</option>
+                        <option th:each="n : ${nivelesDisponibles}" th:value="${n}" th:selected="${n == filtro.nivel}"
+                                th:text="${n == 'INFO'} ? 'Informativo' : (${n == 'AVISO'} ? 'Aviso' : 'Alerta')">Nivel</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="desde">Desde</label>
+                    <input id="desde" name="desde" type="date" th:value="${filtro.desde}">
+                </div>
+                <div class="campo">
+                    <label for="hasta">Hasta</label>
+                    <input id="hasta" name="hasta" type="date" th:value="${filtro.hasta}">
+                </div>
+                <div class="campo">
+                    <label for="tamano">Filas por página</label>
+                    <select id="tamano" name="tamano">
+                        <option th:each="n : ${ {10, 20, 50} }" th:value="${n}" th:selected="${n == filtro.tamano}" th:text="${n}">10</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Aplicar filtros</button>
+                <a class="boton secundario" th:href="@{/auditor/bitacora}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Nivel</th><th>IP</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${pagina.contenido}">
+                    <td th:text="${#temporals.format(b.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                    <td>
+                        <strong th:text="${b.usuario != null} ? ${b.usuario} : 'sistema'">usuario</strong>
+                        <span class="secundario-texto" th:text="${b.rol != null} ? ${b.rol} : '—'">rol</span>
+                    </td>
+                    <td>
+                        <strong th:text="${b.accion}">ACCION</strong>
+                        <span class="secundario-texto" th:text="${b.detalle}">detalle</span>
+                    </td>
+                    <td><span th:replace="~{fragments :: estado(${b.nivel})}"></span></td>
+                    <td th:text="${b.ip != null} ? ${b.ip} : '—'">0.0.0.0</td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="5" class="vacio">No hay registros con esos filtros.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/auditor/bitacora', ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

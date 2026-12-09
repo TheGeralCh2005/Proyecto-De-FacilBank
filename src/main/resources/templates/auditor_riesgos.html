@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Riesgos')}"><title>FacilBank</title></head>
+<body class="rol-auditor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('riesgos')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Reporte de riesgos</h1>
+                <p class="subtitulo">Operaciones que cumplen alguna condición de control.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/reportes/auditor/riesgos(texto=${filtro.texto}, tipo=${filtro.tipo}, cuenta=${filtro.cuenta}, desde=${filtro.desde}, hasta=${filtro.hasta}, montoMinimo=${filtro.montoMinimo}, montoMaximo=${filtro.montoMaximo})}">
+                    <svg class="ico"><use href="#i-descargar"/></svg>Descargar Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="panel" style="margin-bottom:22px">
+            <h2>Condiciones evaluadas</h2>
+            <p class="subtitulo">Cada operación del periodo pasa por estas comprobaciones.</p>
+            <div class="acciones">
+                <span class="estado estado-INFO" th:each="r : ${reglas}" th:text="${r}">Regla</span>
+            </div>
+        </section>
+
+        <form class="filtros" th:action="@{/auditor/riesgos}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="desde">Desde</label>
+                    <input id="desde" name="desde" type="date" th:value="${filtro.desde}">
+                </div>
+                <div class="campo">
+                    <label for="hasta">Hasta</label>
+                    <input id="hasta" name="hasta" type="date" th:value="${filtro.hasta}">
+                </div>
+                <div class="campo">
+                    <label for="cuenta">Cuenta exacta</label>
+                    <input id="cuenta" name="cuenta" placeholder="001-0000001" th:value="${filtro.cuenta}">
+                </div>
+                <div class="campo">
+                    <label for="montoMinimo">Monto desde (S/)</label>
+                    <input id="montoMinimo" name="montoMinimo" type="number" step="0.01" min="0" th:value="${filtro.montoMinimo}">
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Evaluar periodo</button>
+                <a class="boton secundario" th:href="@{/auditor/riesgos}">Limpiar</a>
+            </div>
+        </form>
+
+        <section class="alertas">
+            <article class="alerta-fila" th:each="a : ${alertas}" th:classappend="'nivel-' + ${a.nivel}">
+                <span class="ico-caja"><svg class="ico"><use href="#i-alerta"/></svg></span>
+                <div>
+                    <strong th:text="${a.titulo}">Hallazgo</strong>
+                    <span th:text="${a.detalle}">Detalle</span>
+                    <span class="secundario-texto" th:text="${a.referencia}">Referencia</span>
+                </div>
+                <span class="estado" th:classappend="'estado-' + ${a.nivel}" th:text="${a.nivel == 'ALERTA'} ? 'Alerta' : 'Aviso'">Nivel</span>
+            </article>
+            <p class="vacio" th:if="${#lists.isEmpty(alertas)}">Ninguna operación del periodo activó una condición de control.</p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

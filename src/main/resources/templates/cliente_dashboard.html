@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi banca')}"><title>FacilBank</title></head>
+<body class="rol-cliente">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('inicio')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1 th:text="'Hola, ' + ${#strings.arraySplit(session.usuario, ' ')[0]}">Hola</h1>
+                <p class="subtitulo">Este es el resumen de tus cuentas y tus últimos movimientos.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:if="${#lists.contains(permisos, 'CLIENTE_TRANSFERENCIAS')}" th:href="@{/cliente/transferencia}"><svg class="ico"><use href="#i-transferir"/></svg>Transferir</a>
+                <a class="boton secundario" th:if="${#lists.contains(permisos, 'CLIENTE_PAGOS')}" th:href="@{/cliente/pagos}"><svg class="ico"><use href="#i-pagos"/></svg>Pagar servicios</a>
+                <a class="boton secundario" th:if="${#lists.contains(permisos, 'CLIENTE_MOVIMIENTOS')}" th:href="@{/reportes/cliente/movimientos}"><svg class="ico"><use href="#i-descargar"/></svg>Estado de cuenta</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="hero">
+            <div>
+                <span class="hero-etiqueta">Saldo total disponible</span>
+                <span class="hero-valor"><small>S/</small><span th:attr="data-contar=${saldoTotal}"
+                      th:text="${#numbers.formatDecimal(saldoTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+            </div>
+            <div class="hero-lado">
+                <strong th:text="${#lists.size(cuentas)}">0</strong>
+                <span th:text="${#lists.size(cuentas) == 1} ? 'cuenta activa' : 'cuentas activas'">cuentas activas</span>
+            </div>
+        </section>
+
+        <section class="notas" th:if="${!#lists.isEmpty(notificaciones)}">
+            <div class="notas-cab">
+                <h2><svg class="ico"><use href="#i-campana"/></svg>Novedades</h2>
+                <a class="boton secundario chico" th:href="@{/cliente/notificaciones}">Ver todas</a>
+            </div>
+            <ul>
+                <li th:each="n : ${notificaciones}">
+                    <span th:text="${n.mensaje}">Mensaje</span>
+                    <time th:text="${#temporals.format(n.fecha, 'dd/MM HH:mm')}">01/01 10:00</time>
+                </li>
+            </ul>
+        </section>
+
+        <p class="vacio" th:if="${#lists.isEmpty(cuentas)}">Todavía no tienes cuentas. Acércate a una agencia para abrir una.</p>
+
+        <div class="tarjetas" th:if="${!#lists.isEmpty(cuentas)}">
+            <article class="tarjeta" th:each="c : ${cuentas}" th:classappend="'t-' + ${c.tipo}">
+                <div class="tarjeta-cab">
+                    <span class="tarjeta-tipo" th:text="${c.tipo == 'AHORRO'} ? 'Ahorro' : 'Corriente'">Ahorro</span>
+                    <span class="tarjeta-marca"><img th:src="@{/img/marca-f.svg}" src="/img/marca-f.svg" alt="" width="22" height="22">Facil <b>Bank</b></span>
+                </div>
+                <div class="tarjeta-medio">
+                    <svg class="chip" viewBox="0 0 44 32" aria-hidden="true">
+                        <rect width="44" height="32" rx="6" fill="#1e88e5"/>
+                        <path d="M0 11h14M0 21h14M30 11h14M30 21h14M14 0v32M30 0v32" stroke="#0f5fa8" stroke-width="1.4" fill="none"/>
+                        <rect x="14" y="9" width="16" height="14" rx="3" fill="none" stroke="#0f5fa8" stroke-width="1.4"/>
+                    </svg>
+                    <span class="tarjeta-numero" th:text="${c.numeroCuenta}">001-0000001</span>
+                </div>
+                <div class="tarjeta-pie">
+                    <div>
+                        <span class="tarjeta-etiqueta">Saldo disponible</span>
+                        <span class="tarjeta-saldo"><small>S/</small><span th:attr="data-contar=${c.saldo}"
+                              th:text="${#numbers.formatDecimal(c.saldo, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                    </div>
+                    <a class="tarjeta-enlace" th:href="@{/cliente/movimientos(cuenta=${c.numeroCuenta})}">Movimientos<svg class="ico"><use href="#i-flecha"/></svg></a>
+                </div>
+            </article>
+        </div>
+
+        <div class="rejilla dos" style="margin-top:26px">
+            <section class="panel">
+                <div class="panel-cab">
+                    <div>
+                        <h2>Ingresos y egresos</h2>
+                        <p class="subtitulo">Últimos seis meses de tus cuentas.</p>
+                    </div>
+                </div>
+                <svg class="grafico" data-grafico="serie" th:attr="data-datos=${serie}" role="img"
+                     aria-label="Evolución mensual de ingresos y egresos"></svg>
+                <div class="leyenda">
+                    <span><i class="marca-color" style="background:var(--ingreso)"></i>Ingresos</span>
+                    <span><i class="marca-color" style="background:var(--egreso)"></i>Egresos</span>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>En qué usas tu dinero</h2>
+                <p class="subtitulo">Totales de los últimos 90 días.</p>
+                <svg class="grafico" data-grafico="anillo" data-pie="S/ movidos"
+                     data-detalle="#detalle-tipos" th:attr="data-datos=${distribucion}" role="img"
+                     aria-label="Distribución de operaciones por tipo"></svg>
+                <div class="anillo-detalle" id="detalle-tipos"></div>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="panel-cab">
+                <div>
+                    <h2>Últimos movimientos</h2>
+                    <p class="subtitulo">Las cinco operaciones más recientes de todas tus cuentas.</p>
+                </div>
+                <a class="boton secundario chico" th:href="@{/cliente/movimientos}">Ver todos</a>
+            </div>
+            <div class="tabla-caja" style="box-shadow:none;border:0">
+                <table class="tabla">
+                    <thead><tr><th>Fecha</th><th>Operación</th><th>Cuenta</th><th class="num">Monto (S/)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${ultimos}">
+                        <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                        <td>
+                            <div class="mov">
+                                <span class="mov-ico" th:classappend="${m.ingreso} ? 'ingreso' : 'egreso'"><svg class="ico"><use th:href="${m.ingreso} ? '#i-ingreso' : '#i-egreso'"/></svg></span>
+                                <div>
+                                    <strong th:text="${m.tipoLegible}">Operación</strong>
+                                    <span class="secundario-texto" th:text="${m.descripcion}">Detalle</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${m.numeroCuenta}">001</td>
+                        <td class="num">
+                            <span th:if="${m.ingreso}" class="monto-ingreso" th:text="'+ ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">+ 0.00</span>
+                            <span th:unless="${m.ingreso}" class="monto-egreso" th:text="'− ' + ${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">− 0.00</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ultimos)}"><td colspan="4" class="vacio">Aún no tienes movimientos.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

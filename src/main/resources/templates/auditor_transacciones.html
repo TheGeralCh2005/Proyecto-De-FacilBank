@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Transacciones')}"><title>FacilBank</title></head>
+<body class="rol-auditor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('transacciones')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Revisión de transacciones</h1>
+                <p class="subtitulo">Todas las operaciones del banco, con filtros por fecha, monto y cuenta.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/reportes/auditor/transacciones(texto=${filtro.texto}, tipo=${filtro.tipo}, cuenta=${filtro.cuenta}, desde=${filtro.desde}, hasta=${filtro.hasta}, montoMinimo=${filtro.montoMinimo}, montoMaximo=${filtro.montoMaximo})}">
+                    <svg class="ico"><use href="#i-descargar"/></svg>Descargar Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/auditor/transacciones}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Cliente, cuenta o detalle</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+                <div class="campo">
+                    <label for="tipo">Operación</label>
+                    <select id="tipo" name="tipo">
+                        <option value="">Todas</option>
+                        <option th:each="t : ${tiposDisponibles}" th:value="${t}" th:selected="${t == filtro.tipo}"
+                                th:text="${t == 'DEPOSITO'} ? 'Depósitos' : (${t == 'RETIRO'} ? 'Retiros' : (${t == 'TRANSFERENCIA'} ? 'Transferencias' : 'Pagos de servicio'))">Tipo</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="cuenta">Cuenta exacta</label>
+                    <input id="cuenta" name="cuenta" placeholder="001-0000001" th:value="${filtro.cuenta}">
+                </div>
+                <div class="campo">
+                    <label for="desde">Desde</label>
+                    <input id="desde" name="desde" type="date" th:value="${filtro.desde}">
+                </div>
+                <div class="campo">
+                    <label for="hasta">Hasta</label>
+                    <input id="hasta" name="hasta" type="date" th:value="${filtro.hasta}">
+                </div>
+                <div class="campo">
+                    <label for="montoMinimo">Monto desde (S/)</label>
+                    <input id="montoMinimo" name="montoMinimo" type="number" step="0.01" min="0" th:value="${filtro.montoMinimo}">
+                </div>
+                <div class="campo">
+                    <label for="montoMaximo">Monto hasta (S/)</label>
+                    <input id="montoMaximo" name="montoMaximo" type="number" step="0.01" min="0" th:value="${filtro.montoMaximo}">
+                </div>
+                <div class="campo">
+                    <label for="tamano">Filas por página</label>
+                    <select id="tamano" name="tamano">
+                        <option th:each="n : ${ {10, 20, 50} }" th:value="${n}" th:selected="${n == filtro.tamano}" th:text="${n}">10</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Aplicar filtros</button>
+                <a class="boton secundario" th:href="@{/auditor/transacciones}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Fecha</th><th>Cliente</th><th>Cuenta</th><th>Operación</th>
+                    <th class="num">Monto (S/)</th><th class="num">Saldo (S/)</th><th>Registró</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${pagina.contenido}">
+                    <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                    <td>
+                        <strong th:text="${m.clienteNombre}">Cliente</strong>
+                        <span class="secundario-texto" th:text="'DNI ' + ${m.clienteDni}">DNI</span>
+                    </td>
+                    <td th:text="${m.numeroCuenta}">001</td>
+                    <td>
+                        <strong th:text="${m.tipoLegible}">Operación</strong>
+                        <span class="secundario-texto" th:text="${m.descripcion}">detalle</span>
+                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(m.monto, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="num" th:text="${m.saldoPosterior != null} ? ${#numbers.formatDecimal(m.saldoPosterior, 1, 'COMMA', 2, 'POINT')} : '—'">0.00</td>
+                    <td th:text="${m.registradoPor != null} ? ${m.registradoPor} : 'banca en línea'">usuario</td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="7" class="vacio">No hay transacciones con esos filtros.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/auditor/transacciones', ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

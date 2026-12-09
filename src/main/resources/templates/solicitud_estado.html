@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Estado de tu solicitud')}"><title>FacilBank</title></head>
+<body>
+<svg th:replace="~{fragments :: iconos}"></svg>
+<div class="pagina-publica">
+    <a class="marca oscura" th:href="@{/login}"><img class="logo" th:src="@{/img/marca-f.svg}" src="/img/marca-f.svg" alt="" width="40" height="40"><span>Facil <b>Bank</b></span></a>
+    <section class="panel tarjeta-publica ancha">
+        <div class="estado-cabecera" th:classappend="'cab-' + ${solicitud.estado}">
+            <span class="icono-publico">
+                <svg class="ico" th:if="${solicitud.activa}"><use href="#i-escudo"/></svg>
+                <svg class="ico" th:if="${solicitud.rechazada}"><use href="#i-alerta"/></svg>
+                <svg class="ico" th:if="${solicitud.pendiente or solicitud.aprobada}"><use href="#i-reloj"/></svg>
+            </span>
+            <div>
+                <h1 th:if="${solicitud.pendiente}">Tu solicitud fue recibida</h1>
+                <h1 th:if="${solicitud.aprobada}">Tu solicitud fue aprobada</h1>
+                <h1 th:if="${solicitud.activa}">¡Tu cuenta ya está activa!</h1>
+                <h1 th:if="${solicitud.rechazada}">Tu solicitud no fue aprobada</h1>
+                <p class="mensaje-estado" th:if="${solicitud.pendiente}">Tu solicitud fue recibida. Tu cuenta está pendiente de aprobación por parte de FacilBank.</p>
+                <p class="mensaje-estado" th:if="${solicitud.aprobada}">Estamos creando tu cuenta bancaria. Te avisaremos apenas esté activa.</p>
+                <p class="mensaje-estado" th:if="${solicitud.activa}">Ya puedes ingresar a tu banca en línea con el usuario y la contraseña que registraste.</p>
+                <p class="mensaje-estado" th:if="${solicitud.rechazada}">Revisamos tus datos y no pudimos aprobar la apertura por el motivo indicado abajo.</p>
+            </div>
+        </div>
+
+        <div class="aviso ok" th:if="${nueva}">Guarda tu código de solicitud: lo necesitarás para consultar el estado.</div>
+
+        <dl class="ficha ficha-solicitud">
+            <div><dt>Solicitante</dt><dd th:text="${solicitud.cliente.nombreCompleto}">Nombre</dd></div>
+            <div><dt>Código de solicitud</dt><dd class="codigo-solicitud" th:text="${solicitud.codigo}">SOL</dd></div>
+            <div><dt>Fecha de solicitud</dt><dd th:text="${#temporals.format(solicitud.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+            <div><dt>Estado</dt><dd><span th:replace="~{fragments :: estado(${solicitud.estado})}"></span></dd></div>
+            <div><dt>Cuenta solicitada</dt><dd th:text="${solicitud.tipoCuentaLegible}">Ahorro</dd></div>
+            <div th:if="${solicitud.numeroCuenta != null}"><dt>Número de cuenta</dt><dd th:text="${solicitud.numeroCuenta}">001</dd></div>
+        </dl>
+
+        <ol class="pasos">
+            <li class="paso hecho">Registro</li>
+            <li class="paso" th:classappend="${solicitud.pendiente} ? 'actual' : (${solicitud.rechazada} ? 'hecho rechazado' : 'hecho')"
+                th:text="${solicitud.rechazada} ? 'Rechazada' : 'Revisión'">Revisión</li>
+            <li class="paso" th:classappend="${solicitud.aprobada} ? 'actual' : (${solicitud.activa} ? 'hecho' : '')">Aprobación</li>
+            <li class="paso" th:classappend="${solicitud.activa} ? 'hecho' : ''">Cuenta activa</li>
+        </ol>
+
+        <div class="motivo-rechazo" th:if="${solicitud.rechazada}">
+            <strong>Motivo</strong>
+            <p th:text="${solicitud.motivo}">Motivo</p>
+            <p class="ayuda" th:if="${solicitud.fechaRevision != null}" th:text="'Revisado el ' + ${#temporals.format(solicitud.fechaRevision, 'dd/MM/yyyy HH:mm')}">fecha</p>
+        </div>
+
+        <div class="acciones centradas">
+            <a class="boton" th:if="${solicitud.activa}" th:href="@{/login}"><svg class="ico"><use href="#i-usuario"/></svg>Ingresar a mi banca</a>
+            <a class="boton" th:unless="${solicitud.activa}" th:href="@{/solicitud/estado}"><svg class="ico"><use href="#i-reloj"/></svg>Actualizar estado</a>
+            <form th:action="@{/solicitud/salir}" method="post" data-sin-carga>
+                <button class="boton secundario" type="submit">Salir</button>
+            </form>
+        </div>
+    </section>
+</div>
+</body>
+</html>

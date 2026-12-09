@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Solicitudes de apertura')}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral(${base == '/admin/solicitudes' ? 'admin-solicitudes' : 'caja-solicitudes'})}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Solicitudes de apertura</h1>
+                <p class="subtitulo" th:text="${base == '/admin/solicitudes'} ? 'Supervisa los registros web y el trabajo de ventanilla.' : 'Revisa los registros web, aprueba o rechaza y activa las cuentas.'">Revisa</p>
+            </div>
+            <div class="acciones" th:if="${base == '/admin/solicitudes'}">
+                <a class="boton secundario" th:href="@{/reportes/admin/solicitudes(tipo=${filtro.tipo}, texto=${filtro.texto})}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <nav class="pestanas" aria-label="Estados">
+            <a th:each="c, i : ${conteo}" th:with="estado=${estados[i.index]}"
+               th:href="@{__${base}__(tipo=${estado})}" th:classappend="${filtro.tipo == estado} ? 'activa'">
+                <span th:text="${c.etiqueta}">Pendientes</span>
+                <b th:text="${#numbers.formatInteger(c.valor, 1)}">0</b>
+            </a>
+            <a th:href="@{__${base}__(tipo='')}" th:classappend="${filtro.tipo == null or filtro.tipo == ''} ? 'activa'"><span>Todas</span></a>
+        </nav>
+
+        <form class="filtros" th:action="@{__${base}__}" method="get" data-sin-carga>
+            <input type="hidden" name="tipo" th:value="${filtro.tipo}">
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Nombre, DNI o código</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Buscar</button>
+                <a class="boton secundario" th:href="@{__${base}__}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Código</th><th>Solicitante</th><th>Contacto</th><th>Cuenta</th><th>Fecha</th><th>Estado</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${pagina.contenido}">
+                    <td class="nowrap"><span class="comprobante-chip" th:text="${s.codigo}">SOL</span></td>
+                    <td class="celda-doble">
+                        <strong th:text="${s.cliente.nombreCompleto}">Nombre</strong>
+                        <span class="secundario-texto" th:text="'DNI ' + ${s.cliente.dni}">DNI</span>
+                    </td>
+                    <td class="celda-doble">
+                        <span th:text="${s.cliente.email}">correo</span>
+                        <span class="secundario-texto" th:text="${s.cliente.telefono}">tel</span>
+                    </td>
+                    <td class="celda-doble">
+                        <span th:text="${s.tipoCuentaLegible}">Ahorro</span>
+                        <span class="secundario-texto" th:if="${s.numeroCuenta != null}" th:text="${s.numeroCuenta}">001</span>
+                    </td>
+                    <td class="nowrap" th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td><span th:replace="~{fragments :: estado(${s.estado})}"></span></td>
+                    <td class="num"><a class="boton secundario chico" th:href="@{__${base}__/{id}(id=${s.idSolicitud})}"
+                                       th:text="${s.pendiente or s.aprobada} ? 'Revisar' : 'Ver'">Revisar</a></td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="7" class="vacio">No hay solicitudes con estos filtros.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, ${base}, ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

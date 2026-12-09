@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Clientes')}"><title>FacilBank</title></head>
+<body class="rol-cajero">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('clientes')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Clientes</h1>
+                <p class="subtitulo">Registra clientes nuevos, abre cuentas y consulta sus saldos.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/cajero/clientes/nuevo}"><svg class="ico"><use href="#i-usuarios"/></svg>Nuevo cliente</a>
+                <a class="boton secundario" th:href="@{/reportes/cajero/clientes(texto=${filtro.texto})}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <form class="filtros" th:action="@{/cajero/clientes}" method="get" data-sin-carga>
+            <div class="filtros-fila">
+                <div class="campo">
+                    <label for="texto">Nombre o DNI</label>
+                    <input id="texto" name="texto" maxlength="60" th:value="${filtro.texto}">
+                </div>
+                <div class="campo">
+                    <label for="tamano">Filas por página</label>
+                    <select id="tamano" name="tamano">
+                        <option th:each="n : ${ {10, 20, 50} }" th:value="${n}" th:selected="${n == filtro.tamano}" th:text="${n}">10</option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones">
+                <button class="boton" type="submit"><svg class="ico"><use href="#i-buscar"/></svg>Buscar</button>
+                <a class="boton secundario" th:href="@{/cajero/clientes}">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="tabla-caja">
+            <table class="tabla">
+                <thead>
+                <tr><th>Cliente</th><th>Usuario</th><th>Correo</th><th>Teléfono</th><th class="num">Cuentas</th>
+                    <th class="num">Saldo total (S/)</th><th class="num">Abrir cuenta</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${pagina.contenido}">
+                    <td class="celda-doble">
+                        <strong th:text="${c.nombreCompleto}">Cliente</strong>
+                        <span class="secundario-texto" th:text="'DNI ' + ${c.dni}">DNI</span>
+                    </td>
+                    <td class="nowrap" th:text="${c.username != null} ? ${c.username} : '—'">usuario</td>
+                    <td th:text="${c.email != null} ? ${c.email} : '—'">correo</td>
+                    <td class="nowrap" th:text="${c.telefono != null} ? ${c.telefono} : '—'">teléfono</td>
+                    <td class="num" th:text="${c.totalCuentas}">0</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(c.saldoTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td>
+                        <form class="form-linea" th:action="@{/cajero/clientes/{id}/cuenta(id=${c.idCliente})}" method="post">
+                            <select name="tipoCuenta" aria-label="Tipo de cuenta">
+                                <option value="AHORRO">Ahorro</option>
+                                <option value="CORRIENTE">Corriente</option>
+                            </select>
+                            <button class="boton secundario chico" type="submit">Abrir</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${pagina.vacia}"><td colspan="7" class="vacio">No se encontraron clientes.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments :: paginacion(${pagina}, '/cajero/clientes', ${filtro})}"></div>
+    </main>
+</div>
+</body>
+</html>

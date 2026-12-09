@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel de auditoría')}"><title>FacilBank</title></head>
+<body class="rol-auditor">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('auditor-panel')}"></aside>
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Panel de auditoría</h1>
+                <p class="subtitulo">Actividad del sistema, movimiento de fondos y hallazgos de riesgo.</p>
+            </div>
+            <div class="acciones">
+                <a class="boton" th:href="@{/auditor/riesgos}"><svg class="ico"><use href="#i-alerta"/></svg>Revisar riesgos</a>
+                <a class="boton secundario" th:href="@{/reportes/auditor/transacciones}"><svg class="ico"><use href="#i-descargar"/></svg>Excel</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <section class="hero">
+            <div>
+                <span class="hero-etiqueta">Fondos administrados</span>
+                <span class="hero-valor"><small>S/</small><span th:attr="data-contar=${saldoBanco}"
+                      th:text="${#numbers.formatDecimal(saldoBanco, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+            </div>
+            <div class="hero-lado">
+                <strong th:text="${cuentasActivas}">0</strong>
+                <span>cuentas activas de <span th:text="${totalClientes}">0</span> clientes</span>
+            </div>
+        </section>
+
+        <section class="tiles">
+            <div class="tile">
+                <span class="tile-ico"><svg class="ico"><use href="#i-bitacora"/></svg></span>
+                <div><span class="tile-etiqueta">Registros de hoy</span><span class="tile-valor" th:text="${registrosHoy}">0</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico azul"><svg class="ico"><use href="#i-movimientos"/></svg></span>
+                <div><span class="tile-etiqueta">Operaciones de hoy</span><span class="tile-valor" th:text="${operacionesHoy}">0</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico verde"><svg class="ico"><use href="#i-credito"/></svg></span>
+                <div><span class="tile-etiqueta">Créditos aprobados</span><span class="tile-valor" th:text="${creditosAprobados}">0</span></div>
+            </div>
+            <div class="tile">
+                <span class="tile-ico rojo"><svg class="ico"><use href="#i-alerta"/></svg></span>
+                <div><span class="tile-etiqueta">Hallazgos abiertos</span><span class="tile-valor" th:text="${#lists.size(alertas)}">0</span>
+                    <span class="tile-pie">según las reglas de control</span></div>
+            </div>
+        </section>
+
+        <div class="rejilla dos">
+            <section class="panel">
+                <h2>Movimiento de fondos</h2>
+                <p class="subtitulo">Ingresos y egresos de todo el banco en los últimos seis meses.</p>
+                <svg class="grafico" data-grafico="serie" th:attr="data-datos=${serie}" role="img"
+                     aria-label="Ingresos y egresos mensuales del banco"></svg>
+                <div class="leyenda">
+                    <span><i class="marca-color" style="background:var(--ingreso)"></i>Ingresos</span>
+                    <span><i class="marca-color" style="background:var(--egreso)"></i>Egresos</span>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Operaciones por tipo</h2>
+                <p class="subtitulo">Montos acumulados de los últimos 90 días.</p>
+                <svg class="grafico" data-grafico="anillo" data-pie="S/ movidos" data-detalle="#detalle-auditor"
+                     th:attr="data-datos=${tipos}" role="img" aria-label="Distribución de montos por tipo de operación"></svg>
+                <div class="anillo-detalle" id="detalle-auditor"></div>
+            </section>
+        </div>
+
+        <div class="rejilla dos">
+            <section class="panel">
+                <div class="panel-cab">
+                    <div>
+                        <h2>Actividad reciente</h2>
+                        <p class="subtitulo">Últimos registros de la bitácora.</p>
+                    </div>
+                    <a class="boton secundario chico" th:href="@{/auditor/bitacora}">Ver bitácora</a>
+                </div>
+                <div class="tabla-caja" style="box-shadow:none;border:0">
+                    <table class="tabla">
+                        <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Nivel</th></tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${actividad}">
+                            <td th:text="${#temporals.format(b.fecha, 'dd/MM HH:mm')}">01/01</td>
+                            <td th:text="${b.usuario != null} ? ${b.usuario} : 'sistema'">usuario</td>
+                            <td>
+                                <strong th:text="${b.accion}">ACCION</strong>
+                                <span class="secundario-texto" th:text="${b.detalle}">detalle</span>
+                            </td>
+                            <td><span th:replace="~{fragments :: estado(${b.nivel})}"></span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(actividad)}"><td colspan="4" class="vacio">Sin actividad registrada.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Registros por nivel</h2>
+                <p class="subtitulo">Bitácora de los últimos 30 días.</p>
+                <svg class="grafico" data-grafico="barras" th:attr="data-datos=${niveles}" role="img"
+                     aria-label="Cantidad de registros por nivel"></svg>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Detalle del crédito')}"><title>FacilBank</title></head>
+<body class="rol-cliente">
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('credito')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/cliente/credito}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a mis créditos</a>
+        <header class="encabezado">
+            <div>
+                <h1 th:text="'Solicitud n.º ' + ${credito.idCredito}">Solicitud</h1>
+                <p class="subtitulo" th:text="'Enviada el ' + ${#temporals.format(credito.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">Fecha</p>
+            </div>
+            <span th:replace="~{fragments :: estado(${credito.estado})}"></span>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <ol class="pasos">
+            <li class="paso" th:classappend="${credito.estado == 'SOLICITADO'} ? 'actual' : 'hecho'">Solicitado</li>
+            <li class="paso" th:classappend="${credito.estado == 'EN_EVALUACION'} ? 'actual' : (${credito.estado == 'SOLICITADO'} ? '' : 'hecho')">En evaluación</li>
+            <li class="paso" th:classappend="${credito.estado == 'APROBADO'} ? 'hecho' : (${credito.estado == 'RECHAZADO'} ? 'hecho rechazado' : '')"
+                th:text="${credito.estado == 'RECHAZADO'} ? 'Rechazado' : 'Aprobado'">Aprobado</li>
+        </ol>
+
+        <section class="panel">
+            <dl class="ficha">
+                <div><dt>Monto solicitado</dt><dd class="grande" th:text="'S/ ' + ${#numbers.formatDecimal(credito.monto, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                <div><dt>Plazo</dt><dd th:text="${credito.plazoMeses + ' meses'}">12 meses</dd></div>
+                <div><dt>Tasa anual</dt><dd th:text="${credito.tasaAnual + '%'}">18%</dd></div>
+                <div><dt>Cuota aproximada</dt><dd th:text="'S/ ' + ${#numbers.formatDecimal(credito.cuotaMensual(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+                <div><dt>Total a pagar</dt><dd th:text="'S/ ' + ${#numbers.formatDecimal(credito.totalAPagar(), 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd></div>
+            </dl>
+            <div class="nota-resolucion" th:if="${credito.desembolsado}">
+                <strong th:text="'S/ ' + ${#numbers.formatDecimal(credito.monto, 1, 'COMMA', 2, 'POINT')} + ' abonados en tu cuenta ' + ${credito.cuentaDesembolso}">Abonado</strong>
+                <div class="ayuda" th:text="'El ' + ${#temporals.format(credito.fechaDesembolso, 'dd/MM/yyyy HH:mm')} + '. Revisa el movimiento en tu historial.'">fecha</div>
+            </div>
+            <div class="nota-resolucion" th:if="${credito.porDesembolsar}">El abono de tu crédito está en proceso. Te avisaremos cuando el dinero esté en tu cuenta.</div>
+            <p class="ayuda" style="margin-top:16px" th:if="${credito.observaciones != null}"
+               th:text="'Comentario del asesor: ' + ${credito.observaciones}">Comentario</p>
+        </section>
+
+        <section class="seccion" th:if="${!#lists.isEmpty(cuotas)}" style="margin-top:26px">
+            <h2 style="font-size:1.1rem;margin-bottom:12px">Cronograma de pagos</h2>
+            <div class="tabla-caja">
+                <table class="tabla">
+                    <thead><tr><th>N.º</th><th>Vencimiento</th><th class="num">Cuota (S/)</th><th class="num">Interés (S/)</th><th class="num">Capital (S/)</th><th class="num">Saldo (S/)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="q : ${cuotas}">
+                        <td th:text="${q.numero}">1</td>
+                        <td th:text="${#temporals.format(q.vencimiento, 'dd/MM/yyyy')}">01/01/2026</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(q.cuota, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(q.interes, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(q.capital, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(q.saldo, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

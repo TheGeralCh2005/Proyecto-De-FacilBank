@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${nuevo ? 'Nuevo trabajador' : 'Gestionar usuario'})}"><title>FacilBank</title></head>
+<body>
+<div class="app">
+    <aside aria-label="Menú principal" th:replace="~{fragments :: lateral('admin-usuarios')}"></aside>
+    <main class="contenido">
+        <a class="volver" th:href="@{/admin/usuarios}"><svg class="ico"><use href="#i-flecha"/></svg>Volver a usuarios</a>
+        <header class="encabezado">
+            <div>
+                <h1 th:text="${nuevo} ? 'Nuevo trabajador' : ${usuario.username}">Usuario</h1>
+                <p class="subtitulo" th:text="${nuevo} ? 'Crea el acceso de un trabajador y asígnale un rol.' : ${usuario.rolEtiqueta}">desc</p>
+            </div>
+            <div class="acciones" th:if="${!nuevo}">
+                <span th:replace="~{fragments :: estado(${usuario.estadoCuenta})}"></span>
+            </div>
+        </header>
+        <div th:replace="~{fragments :: mensajes}"></div>
+
+        <div class="rejilla dos">
+            <form class="panel" method="post" th:object="${form}"
+                  th:action="${nuevo} ? @{/admin/usuarios/nuevo} : @{/admin/usuarios/{id}(id=${usuario.idUsuario})}">
+                <h2 th:text="${nuevo} ? 'Datos de acceso' : 'Datos del usuario'">Datos</h2>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="username">Usuario</label>
+                        <input th:if="${nuevo}" id="username" th:field="*{username}" maxlength="30" pattern="[A-Za-z0-9._]{4,30}" required autocomplete="off">
+                        <div th:unless="${nuevo}" class="dato-fijo" th:text="${usuario.username}">usuario</div>
+                    </div>
+                    <div class="campo">
+                        <label for="rol">Rol</label>
+                        <select th:if="${nuevo or usuario.rol != 'CLIENTE'}" id="rol" th:field="*{rol}" required th:disabled="${esPropio}">
+                            <option th:each="r : ${roles}" th:value="${r.nombre}" th:text="${r.etiqueta}">Rol</option>
+                        </select>
+                        <input type="hidden" name="rol" th:if="${esPropio}" th:value="${form.rol}">
+                        <div th:if="${!nuevo and usuario.rol == 'CLIENTE'}" class="dato-fijo">Cliente</div>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="nombreCompleto">Nombre completo</label>
+                    <input id="nombreCompleto" th:field="*{nombreCompleto}" maxlength="100" required>
+                </div>
+                <div class="campo" th:if="${nuevo}">
+                    <label for="password">Contraseña inicial</label>
+                    <input id="password" name="password" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+                    <div class="ayuda">Mínimo 8 caracteres con letras y números. El trabajador puede cambiarla en su perfil.</div>
+                </div>
+                <label class="casilla" th:if="${nuevo or !esPropio}">
+                    <input type="checkbox" th:field="*{activo}">
+                    <span>Usuario activo</span>
+                </label>
+                <input type="hidden" name="activo" value="true" th:if="${!nuevo and esPropio}">
+                <div class="acciones">
+                    <button class="boton" type="submit" th:text="${nuevo} ? 'Crear usuario' : 'Guardar cambios'">Guardar</button>
+                </div>
+            </form>
+
+            <div th:if="${!nuevo}">
+                <section class="panel" style="margin-bottom:22px">
+                    <h2>Acceso</h2>
+                    <dl class="ficha">
+                        <div><dt>Último acceso</dt><dd th:text="${usuario.ultimoAcceso != null} ? ${#temporals.format(usuario.ultimoAcceso, 'dd/MM/yyyy HH:mm')} : 'Nunca'">fecha</dd></div>
+                        <div><dt>Intentos fallidos</dt><dd th:text="${usuario.intentosFallidos}">0</dd></div>
+                    </dl>
+                    <form th:unless="${esPropio}" th:action="@{/admin/usuarios/{id}/bloqueo(id=${usuario.idUsuario})}" method="post" style="margin-top:16px"
+                          th:attr="data-confirmar=${usuario.bloqueado} ? 'Vas a desbloquear a ' + ${usuario.username} + '.' : 'Vas a bloquear a ' + ${usuario.username} + '. Su sesión se cerrará.'">
+                        <input type="hidden" name="bloquear" th:value="${!usuario.bloqueado}">
+                        <button class="boton" th:classappend="${usuario.bloqueado} ? 'exito' : 'peligro'" type="submit">
+                            <svg class="ico"><use href="#i-candado"/></svg><span th:text="${usuario.bloqueado} ? 'Desbloquear usuario' : 'Bloquear usuario'">Bloquear</span>
+                        </button>
+                    </form>
+                </section>
+                <section class="panel" th:if="${usuario.rol == 'CLIENTE' or esPropio}">
+                    <h2>Contraseña</h2>
+                    <p class="subtitulo" th:text="${esPropio} ? 'Cambia tu contraseña desde Mi perfil, ingresando la actual.' : 'Solo el propio cliente puede cambiar su contraseña desde su perfil, ingresando la actual. Ningún trabajador puede verla ni cambiarla.'">nota</p>
+                </section>
+                <form class="panel" th:unless="${usuario.rol == 'CLIENTE' or esPropio}" th:action="@{/admin/usuarios/{id}/clave(id=${usuario.idUsuario})}" method="post"
+                      th:attr="data-confirmar='Vas a restablecer la contraseña de ' + ${usuario.username} + '.'">
+                    <h2>Restablecer contraseña</h2>
+                    <div class="fila-campos">
+                        <div class="campo">
+                            <label for="nueva">Nueva contraseña</label>
+                            <input id="nueva" name="nueva" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+                        </div>
+                        <div class="campo">
+                            <label for="confirmacion">Repetir</label>
+                            <input id="confirmacion" name="confirmacion" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <button class="boton secundario" type="submit">Restablecer</button>
+                </form>
+            </div>
+
+            <aside class="ayuda-panel" th:if="${nuevo}" aria-label="Recomendaciones">
+                <h2>Buenas prácticas</h2>
+                <ul>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-llave"/></svg></span><div><strong>Menor privilegio</strong>Asigna solo el rol que la persona necesita para su trabajo.</div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-escudo"/></svg></span><div><strong>Contraseña segura</strong>Entrégala en persona y pide que la cambie al ingresar.</div></li>
+                    <li><span class="ico-caja"><svg class="ico"><use href="#i-bitacora"/></svg></span><div><strong>Todo queda registrado</strong>Auditoría ve en la bitácora cada alta y cambio de rol.</div></li>
+                </ul>
+                <img class="ilustracion-panel" th:src="@{/img/seguridad.svg}" alt="">
+            </aside>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments :: dialogo}"></div>
+</body>
+</html>

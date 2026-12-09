@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+out/
+fotos-perfil/
+decolecta.properties
+src/main/resources/db.properties
+*.tgz
+*.log
+.DS_Store
+Thumbs.db
