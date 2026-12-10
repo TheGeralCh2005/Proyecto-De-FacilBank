@@ -524,11 +524,13 @@
     actualizar();
   });
 
-  document.querySelectorAll('input[inputmode=numeric]').forEach(function (input) {
+  document.querySelectorAll('input[inputmode=numeric], input#destino, input#cuenta').forEach(function (input) {
+    // El número de cuenta lleva guion: 001-0000001
+    var sobra = input.inputMode === 'numeric' ? /\D/g : /[^\d-]/g;
     input.addEventListener('input', function () {
-      var limpio = input.value.replace(/\D/g, '');
+      var limpio = input.value.replace(sobra, '');
       if (limpio === input.value) { return; }
-      var cursor = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+      var cursor = input.value.slice(0, input.selectionStart).replace(sobra, '').length;
       input.value = limpio;
       input.setSelectionRange(cursor, cursor);
     });
