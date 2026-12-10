@@ -524,6 +524,16 @@
     actualizar();
   });
 
+  document.querySelectorAll('input[inputmode=numeric]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var limpio = input.value.replace(/\D/g, '');
+      if (limpio === input.value) { return; }
+      var cursor = input.value.slice(0, input.selectionStart).replace(/\D/g, '').length;
+      input.value = limpio;
+      input.setSelectionRange(cursor, cursor);
+    });
+  });
+
   document.querySelectorAll('form[data-recibos]').forEach(function (form) {
     var casillas = Array.prototype.slice.call(form.querySelectorAll('input[name=recibos]'));
     var total = form.querySelector('[data-total]');
